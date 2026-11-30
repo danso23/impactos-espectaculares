@@ -7,6 +7,34 @@ use Illuminate\Http\Request;
 
 class CaseroController extends BaseCrudController
 {
+    public function store(Request $request)
+    {
+        $this->normalizeEmptyFields($request);
+
+        return parent::store($request);
+    }
+
+    public function update(Request $request, $id)
+    {
+        $this->normalizeEmptyFields($request);
+
+        return parent::update($request, $id);
+    }
+
+    private function normalizeEmptyFields(Request $request): void
+    {
+        // Lumen no convierte automáticamente las cadenas vacías en NULL.
+        // Normalizar antes de validar evita guardar '' en índices únicos
+        // y en campos numéricos opcionales. No agrega campos omitidos en PATCH.
+        $data = $request->all();
+        foreach ($data as $field => $value) {
+            if (is_string($value) && trim($value) === '') {
+                $data[$field] = null;
+            }
+        }
+        $request->merge($data);
+    }
+
     protected function model(): string
     {
         return Casero::class;
@@ -41,7 +69,8 @@ class CaseroController extends BaseCrudController
 
     protected function rulesUpdate(Request $request): array
     {
-        $id = $request->route('id') ?? $request->route()[2]['id'] ?? null;
+        $route = $request->route();
+        $id = is_array($route) ? ($route[2]['id'] ?? null) : $request->route('id');
 
         return [
             'nombre'           => ['sometimes', 'required', 'string', 'max:100'],
