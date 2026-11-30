@@ -118,6 +118,8 @@ class ClientController extends Controller
             ], 409);
         }
 
+        $this->normalizeEmptyFields($request);
+
         $validated = $this->validate($request, [
             'nombre' => 'required|string|max:100',
             'apellido_paterno' => 'nullable|string|max:100',
@@ -159,6 +161,7 @@ class ClientController extends Controller
         }
 
         $client = Cliente::query()->findOrFail($id);
+        $this->normalizeEmptyFields($request);
         $validated = $this->validate($request, $this->clientRules($client->id));
 
         $client->update($validated);
@@ -191,6 +194,27 @@ class ClientController extends Controller
         $client->delete();
 
         return response()->json(['message' => 'Cliente eliminado correctamente.']);
+    }
+
+    private function normalizeEmptyFields(Request $request): void
+    {
+        // Lumen no convierte automáticamente cadenas vacías en NULL.
+        // Hacerlo antes de validar evita conflictos en CURP/RFC únicos
+        // sin agregar campos omitidos en una actualización parcial.
+        $data = $request->all();
+        foreach ($data as $field => $value) {
+            if (is_string($value) && trim($value) === '') {
+                $data[$field] = null;
+            }
+        }
+        // El formulario admite X como marcador de dato desconocido, no como
+        // identificador real. NULL permite repetirlo sin quitar los índices únicos.
+        foreach (['rfc' => '/^X{12,13}$/i', 'curp' => '/^X{18}$/i'] as $field => $pattern) {
+            if (isset($data[$field]) && is_string($data[$field]) && preg_match($pattern, trim($data[$field]))) {
+                $data[$field] = null;
+            }
+        }
+        $request->merge($data);
     }
 
     private function clientRules(?int $clientId = null): array

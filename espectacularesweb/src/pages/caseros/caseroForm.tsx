@@ -195,8 +195,8 @@ export function CaseroForm({
             Contacto
           </legend>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <div className="space-y-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="min-w-0 space-y-2">
               <Label htmlFor="casero-tel">Teléfono</Label>
               <PhoneInput
                 id="casero-tel"
@@ -205,7 +205,7 @@ export function CaseroForm({
                 placeholder="55 1234 5678"
               />
             </div>
-            <div className="space-y-2">
+            <div className="min-w-0 space-y-2">
               <Label htmlFor="casero-tel2">Teléfono 2</Label>
               <PhoneInput
                 id="casero-tel2"
@@ -214,7 +214,7 @@ export function CaseroForm({
                 placeholder="Otro teléfono"
               />
             </div>
-            <div className="space-y-2">
+            <div className="min-w-0 space-y-2 sm:col-span-2">
               <Label htmlFor="casero-email">Email</Label>
               <Input
                 id="casero-email"
