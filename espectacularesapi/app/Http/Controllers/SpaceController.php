@@ -55,6 +55,11 @@ class SpaceController extends BaseCrudController
             $query->where('spaces.subtype', $request->get('subtype'));
         }
 
+        // La zona se captura en el campo title para conservar el catálogo actual.
+        if ($request->filled('zone')) {
+            $query->where('spaces.title', $request->get('zone'));
+        }
+
         if ($request->filled('is_rotating')) {
             $query->where('is_rotating', filter_var($request->get('is_rotating'), FILTER_VALIDATE_BOOLEAN));
         }

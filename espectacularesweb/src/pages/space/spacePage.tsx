@@ -1,5 +1,5 @@
 import { sortByAssignedId } from "@/lib/catalog/catalogHelpers";
-import { SPACE_SUBTYPE_OPTIONS, SPACE_TYPE_OPTIONS, spaceTypeLabel } from "@/lib/helpers/spaceTypeHelper";
+import { SPACE_SUBTYPE_OPTIONS, SPACE_TYPE_OPTIONS, SPACE_ZONE_OPTIONS, spaceTypeLabel } from "@/lib/helpers/spaceTypeHelper";
 import * as React from "react";
 import type { FilterValues } from "@/types/Filter";
 import type { Space } from "@/types/Space";
@@ -88,6 +88,7 @@ const initialFilters: FilterValues = {
     subtipo: undefined,
     conLuz: undefined,
     estatus: undefined,
+    zona: undefined,
   },
   checks: {
     activo: undefined,
@@ -450,7 +451,7 @@ export default function SpacePage() {
 
       <ListingPanel
         title="Búsqueda rápida"
-        description="Filtra por ID, título, tipo o estatus."
+        description="Filtra por ID, zona, tipo o estatus."
         searchValue={searchInput}
         onSearchChange={setSearchInput}
         searchPlaceholder="Buscar espacio..."
@@ -485,6 +486,12 @@ export default function SpacePage() {
               initialValues={filters}
               className="border-gray-200 bg-slate-50/60 shadow-none"
               dropdowns={[
+                {
+                  key: "zona",
+                  label: "Zona",
+                  placeholder: "Selecciona zona",
+                  options: [...SPACE_ZONE_OPTIONS],
+                },
                 {
                   key: "estatus",
                   label: "Estatus",
@@ -700,7 +707,7 @@ export default function SpacePage() {
 
               <div className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
                 <div>
-                  <p className="text-muted-foreground">Título</p>
+                  <p className="text-muted-foreground">Zona</p>
                   <p className="font-medium">{viewingSpace.title}</p>
                 </div>
                 <div>

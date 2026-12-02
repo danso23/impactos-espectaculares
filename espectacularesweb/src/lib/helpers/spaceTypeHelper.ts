@@ -20,6 +20,17 @@ export const SPACE_SUBTYPE_OPTIONS: { label: string; value: SpaceSubtype }[] = [
   { label: "Unipolar", value: "Unipolar" },
 ]
 
+/** Zonas usadas para organizar los catálogos de espacios. */
+export const SPACE_ZONE_OPTIONS = [
+  { label: "Cancún", value: "Cancún" },
+  { label: "Mérida", value: "Mérida" },
+  { label: "Campeche", value: "Campeche" },
+  { label: "Salidas a Cancún", value: "Salidas a Cancún" },
+  { label: "Salida a Campeche", value: "Salida a Campeche" },
+  { label: "Progreso", value: "Progreso" },
+  { label: "Municipios", value: "Municipios" },
+] as const
+
 export function asSpaceType(v?: string | null): SpaceType | undefined {
   if (!v) return undefined
   const key = v.trim().toLowerCase() as keyof typeof SPACE_TYPE_MAP

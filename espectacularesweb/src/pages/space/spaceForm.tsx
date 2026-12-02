@@ -21,6 +21,7 @@ import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 import { useSpaceCoords } from "@/lib/hooks/spaceHook"
 import { prepareSpaceImages } from "@/lib/images/prepare-space-images"
+import { SPACE_ZONE_OPTIONS } from "@/lib/helpers/spaceTypeHelper"
 import type { SpaceFormPayload, SpaceFormValues } from "@/types/Space"
 
 export type SpaceType = "Espectacular" | "Pantalla" | "Valla movil"
@@ -263,7 +264,7 @@ export function SpaceForm({
   }
 
   const validate = () => {
-    if (!form.title.trim()) return "Falta el título"
+    if (!form.title.trim()) return "Falta la zona"
     if (!form.faces || form.faces <= 0) return "Falta el número de caras"
     if (!form.price || form.price <= 0) return "Falta el precio"
     if (form.active === false && !form.blocked_from) return "Falta la fecha de inicio del bloqueo"
@@ -500,11 +501,18 @@ export function SpaceForm({
                 />
               </div>
               <div className="space-y-2 sm:col-span-2">
-                <Label>Título</Label>
+                <Label>Zona</Label>
                 <Input
                   value={form.title}
                   onChange={(event) => setField("title", event.target.value)}
+                  list="space-zone-options"
+                  placeholder="Selecciona o escribe una zona"
                 />
+                <datalist id="space-zone-options">
+                  {SPACE_ZONE_OPTIONS.map((zone) => (
+                    <option key={zone.value} value={zone.value} />
+                  ))}
+                </datalist>
               </div>
               <div className="space-y-2">
                 <Label>Tipo</Label>
