@@ -11,6 +11,7 @@ import {
   Contact2,
   Building2,
   Settings,
+  ListPlus,
   PanelLeftClose,
   PanelLeftOpen,
   ReceiptText,
@@ -45,6 +46,7 @@ import PaymentPage from "@/pages/payments/paymentPage";
 import PublicCatalogPage from "@/pages/public/PublicCatalogPage";
 import ServicePage from "@/pages/services/servicePage";
 import CollaboratorPage from "@/pages/collaborators/collaboratorPage";
+import LocalPriceListingPage from "@/pages/local-price-listings/localPriceListingPage";
 
 type NavItem = {
   to: string;
@@ -56,6 +58,7 @@ type NavItem = {
 const NAV: readonly NavItem[] = [
   { to: "/espacios", label: "Espacios", icon: PanelsTopLeft, permission: "spaces.view" },
   { to: "/cotizaciones", label: "Cotizaciones", icon: ReceiptText, permission: "quotes.view" },
+  { to: "/carteleras-locales", label: "Inventario de lonas", icon: ListPlus, permission: "spaces.view" },
   { to: "/rentas", label: "Rentas", icon: BadgeDollarSign, permission: "rentals.view" },
   { to: "/usuarios", label: "Usuarios", icon: UserCog, permission: "users.view" },
   { to: "/roles", label: "Roles", icon: Shield, permission: "roles.view" },
@@ -288,6 +291,7 @@ export default function AppRoot() {
           <Route path="espacios" element={<PermissionRoute permission="spaces.view"><SpacePage /></PermissionRoute>} />
           <Route path="espacios/nuevo" element={<PermissionRoute permission="spaces.edit"><SpaceEditorPage /></PermissionRoute>} />
           <Route path="espacios/:id/editar" element={<PermissionRoute permission="spaces.edit"><SpaceEditorPage /></PermissionRoute>} />
+          <Route path="carteleras-locales" element={<PermissionRoute permission="spaces.view"><LocalPriceListingPage /></PermissionRoute>} />
           <Route path="cotizaciones" element={<PermissionRoute permission="quotes.view"><QuotesPage /></PermissionRoute>} />
           <Route path="cotizaciones/nueva" element={<PermissionRoute permission="quotes.edit"><QuoteCreatePage /></PermissionRoute>} />
           <Route path="cotizaciones/:id/editar" element={<PermissionRoute permission="quotes.edit"><QuoteCreatePage key="edit" /></PermissionRoute>} />

@@ -119,8 +119,8 @@ export function useSpaceTable(opts: BuildSpaceTableOptions = {}) {
       },
       {
         accessorKey: "title",
-        meta: { exportLabel: "Nombre" },
-        header: "Título",
+        meta: { exportLabel: "Zona" },
+        header: "Zona",
         cell: ({ row }) => (
           <div className="font-medium">{row.getValue("title")}</div>
         ),

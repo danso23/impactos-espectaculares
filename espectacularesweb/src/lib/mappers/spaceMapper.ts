@@ -127,6 +127,9 @@ export function buildSpacesParams(
   const subtipo = filters.selects?.subtipo
   if (subtipo) params.subtype = subtipo
 
+  const zona = filters.selects?.zona
+  if (zona) params.zone = zona
+
   const conLuz = filters.selects?.conLuz
   if (conLuz === "1" || conLuz === "0") params.has_lights = conLuz
 

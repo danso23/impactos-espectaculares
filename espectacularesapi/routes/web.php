@@ -68,6 +68,17 @@ $router->group(['prefix' => 'api'], function () use ($router) {
         $router->patch('spaces/{id}', ['middleware' => 'permission:spaces.edit', 'uses' => 'SpaceController@update']);
         $router->delete('spaces/{id}', ['middleware' => 'permission:spaces.delete', 'uses' => 'SpaceController@delete']);
 
+        /** LOCAL PRICE LISTINGS **/
+        $router->get('local-price-listings', ['middleware' => 'permission:spaces.view', 'uses' => 'LocalPriceListingController@index']);
+        $router->post('local-price-listings', ['middleware' => 'permission:spaces.edit', 'uses' => 'LocalPriceListingController@store']);
+        $router->put('local-price-listings/{id}', ['middleware' => 'permission:spaces.edit', 'uses' => 'LocalPriceListingController@update']);
+        $router->patch('local-price-listings/{id}', ['middleware' => 'permission:spaces.edit', 'uses' => 'LocalPriceListingController@update']);
+        $router->delete('local-price-listings/{id}', ['middleware' => 'permission:spaces.delete', 'uses' => 'LocalPriceListingController@delete']);
+        $router->get('canvas-inventory', ['middleware' => 'permission:spaces.view', 'uses' => 'CanvasInventoryController@index']);
+        $router->post('canvas-inventory', ['middleware' => 'permission:spaces.edit', 'uses' => 'CanvasInventoryController@store']);
+        $router->post('canvas-inventory/{id}', ['middleware' => 'permission:spaces.edit', 'uses' => 'CanvasInventoryController@update']);
+        $router->delete('canvas-inventory/{id}', ['middleware' => 'permission:spaces.delete', 'uses' => 'CanvasInventoryController@delete']);
+
         /** PROVIDERS **/
         $router->get('providers', ['middleware' => 'permission:providers.view', 'uses' => 'ProviderController@index']);
         $router->get('providers/{id}', ['middleware' => 'permission:providers.view', 'uses' => 'ProviderController@find']);

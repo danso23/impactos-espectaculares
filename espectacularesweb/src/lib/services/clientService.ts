@@ -19,6 +19,18 @@ async function parseBody(res: Response) {
   return res.text()
 }
 
+function errorMessage(body: unknown, fallback: string) {
+  if (body && typeof body === "object") {
+    const payload = body as { message?: unknown; errors?: Record<string, unknown> }
+    const firstError = payload.errors && Object.values(payload.errors)
+      .flatMap((value) => Array.isArray(value) ? value : [value])
+      .find((value) => typeof value === "string")
+    if (typeof firstError === "string") return firstError
+    if (typeof payload.message === "string") return payload.message
+  }
+  return String(body || fallback)
+}
+
 export async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> {
   const url = `${API_BASE}${path}`
 
@@ -49,7 +61,7 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
   if (res.status !== 401) {
     if (!res.ok) {
       const body = await parseBody(res).catch(() => "")
-      throw new Error(body?.message ? body.message : String(body || `Request failed: ${res.status}`))
+      throw new Error(errorMessage(body, `Request failed: ${res.status}`))
     }
     return (await parseBody(res)) as T
   }
@@ -73,7 +85,7 @@ export async function apiFetch<T>(path: string, options: RequestInit = {}): Prom
   res = await doFetch(newToken)
   if (!res.ok) {
     const body = await parseBody(res).catch(() => "")
-    throw new Error(body?.message ? body.message : String(body || `Request failed: ${res.status}`))
+    throw new Error(errorMessage(body, `Request failed: ${res.status}`))
   }
 
   return (await parseBody(res)) as T

@@ -26,6 +26,8 @@ const priceListSpecs: ExportSpec<Space>[] = [
   { label: "Iluminación", value: (s) => (s.type === "Valla movil" ? "No aplica" : s.has_lights ? "Sí" : "No") },
   { label: "Estatus", value: (s) => s.status },
   { label: "Precio", value: (s) => num(s.price) },
+  // Misma liga de Google Maps que se codifica en el QR del catálogo PDF.
+  { label: "Ubicación (Google Maps)", value: mapsLink },
 ]
 
 /** General: todos los datos del espacio. */
