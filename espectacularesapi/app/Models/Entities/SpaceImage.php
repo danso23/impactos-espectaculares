@@ -15,5 +15,6 @@ class SpaceImage extends Model
         'is_cover',
         'position',
         'order_index',
+        'orientation',
     ];
 }
