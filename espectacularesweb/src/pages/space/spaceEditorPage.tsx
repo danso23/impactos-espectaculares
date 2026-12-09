@@ -68,6 +68,7 @@ export default function SpaceEditorPage() {
         id: image.id,
         url,
         isCover: Boolean(image.is_cover),
+        orientation: image.orientation,
       }]
     })
   }, [space])

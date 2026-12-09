@@ -27,6 +27,7 @@ import type { SpaceFormPayload, SpaceFormValues } from "@/types/Space"
 export type SpaceType = "Espectacular" | "Pantalla" | "Valla movil"
 export type SpaceSubtype = "Cartelera" | "Unipolar"
 export type ViewType = "Vista natural" | "Vista cruzada" | "Natural/Cruzada"
+type ImageOrientation = "horizontal" | "vertical"
 
 const EMPTY_SELECT_VALUE = "__none__"
 const MAX_SPACE_IMAGES = 10
@@ -47,6 +48,7 @@ type SpaceFormProps = {
     id: number
     url: string
     isCover?: boolean
+    orientation?: ImageOrientation | null
   }>
   isSubmitting?: boolean
   onSubmit: (payload: SpaceFormPayload) => Promise<void> | void
@@ -88,6 +90,9 @@ export function SpaceForm({
   const [showHeat, setShowHeat] = React.useState(true)
   const [selectedExistingId, setSelectedExistingId] = React.useState<number | null>(null)
   const [images, setImages] = React.useState<File[]>([])
+  const [imageOrientations, setImageOrientations] = React.useState<ImageOrientation[]>([])
+  const [existingImageOrientations, setExistingImageOrientations] = React.useState<Record<number, ImageOrientation>>({})
+  const [uploadOrientation, setUploadOrientation] = React.useState<ImageOrientation>("horizontal")
   const [removedImageIds, setRemovedImageIds] = React.useState<number[]>([])
   const [existingImageOrder, setExistingImageOrder] = React.useState<number[]>(() =>
     existingImages.map((image) => image.id)
@@ -113,6 +118,11 @@ export function SpaceForm({
   React.useEffect(() => {
     setForm({ ...baseForm, ...initialValues })
     setImages([])
+    setImageOrientations([])
+    setExistingImageOrientations(
+      Object.fromEntries(existingImages.map((image) => [image.id, image.orientation ?? "horizontal"]))
+    )
+    setUploadOrientation("horizontal")
     setRemovedImageIds([])
     setExistingImageOrder(existingImages.map((image) => image.id))
     setReplacementImageId(null)
@@ -180,6 +190,10 @@ export function SpaceForm({
     try {
       const prepared = await prepareSpaceImages(selectedFiles)
       setImages((current) => [...current, ...prepared].slice(0, maxImages))
+      setImageOrientations((current) => [
+        ...current,
+        ...prepared.map(() => uploadOrientation),
+      ].slice(0, maxImages))
       toast.success("Imágenes optimizadas", {
         description: "Se corrigió su orientación y tamaño para la carga.",
       })
@@ -219,6 +233,12 @@ export function SpaceForm({
       reordered.splice(toIndex, 0, image)
       return reordered
     })
+    setImageOrientations((current) => {
+      const reordered = [...current]
+      const [orientation] = reordered.splice(fromIndex, 1)
+      reordered.splice(toIndex, 0, orientation)
+      return reordered
+    })
   }
 
   const moveExistingImage = (fromIndex: number, toIndex: number) => {
@@ -250,6 +270,7 @@ export function SpaceForm({
         current.includes(replacementImageId) ? current : [...current, replacementImageId]
       )
       setImages((current) => [...current, prepared])
+      setImageOrientations((current) => [...current, uploadOrientation])
       toast.success("Imagen preparada para sustituirse", {
         description: "El cambio se aplicará cuando guardes el espacio.",
       })
@@ -298,6 +319,10 @@ export function SpaceForm({
       const payload: SpaceFormPayload = {
         ...form,
         images,
+        ...(images.length ? { image_orientations: imageOrientations } : {}),
+        ...(!isCreate
+          ? { image_orientation_updates: existingImageOrientations }
+          : {}),
         ...(isCreate || removedImageIds.length === 0
           ? {}
           : { remove_image_ids: removedImageIds }),
@@ -692,7 +717,7 @@ export function SpaceForm({
                           <img
                             src={image.url}
                             alt={`Imagen actual ${index + 1}`}
-                            className="h-32 w-full object-cover"
+                            className="h-32 w-full bg-slate-50 object-contain"
                           />
                           {!removed ? (
                             <span className="absolute left-2 top-2 rounded-full bg-violet-700 px-2 py-1 text-[10px] font-semibold text-white shadow">
@@ -702,6 +727,22 @@ export function SpaceForm({
                                   ? `Principal ${visiblePosition}`
                                   : `Imagen ${visiblePosition}`}
                             </span>
+                          ) : null}
+
+                          {!removed ? (
+                            <div className="absolute left-2 top-9 flex overflow-hidden rounded-lg bg-white/95 text-[10px] font-semibold shadow">
+                              {(["horizontal", "vertical"] as const).map((orientation) => (
+                                <button
+                                  key={orientation}
+                                  type="button"
+                                  onClick={() => setExistingImageOrientations((current) => ({ ...current, [image.id]: orientation }))}
+                                  disabled={isSubmitting || isPreparingImages}
+                                  className={`px-2 py-1 ${existingImageOrientations[image.id] === orientation ? "bg-violet-700 text-white" : "text-slate-700 hover:bg-violet-50"}`}
+                                >
+                                  {orientation === "horizontal" ? "Horizontal" : "Vertical"}
+                                </button>
+                              ))}
+                            </div>
                           ) : null}
 
                           {!removed ? (
@@ -779,6 +820,26 @@ export function SpaceForm({
 
               <div className="space-y-2">
                 <Label>{isCreate ? "Imágenes" : "Agregar imágenes"}</Label>
+                <div className="flex flex-wrap gap-2" role="group" aria-label="Orientación de las imágenes a cargar">
+                  {([
+                    ["horizontal", "Horizontal"],
+                    ["vertical", "Vertical"],
+                  ] as const).map(([orientation, label]) => (
+                    <button
+                      key={orientation}
+                      type="button"
+                      onClick={() => setUploadOrientation(orientation)}
+                      disabled={isSubmitting || isPreparingImages}
+                      className={`rounded-lg border px-3 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50 ${
+                        uploadOrientation === orientation
+                          ? "border-violet-600 bg-violet-600 text-white"
+                          : "border-violet-200 bg-white text-slate-700 hover:border-violet-400"
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
                 <Input
                   type="file"
                   accept="image/*"
@@ -789,7 +850,7 @@ export function SpaceForm({
                 <p className="text-xs text-muted-foreground">
                   {isPreparingImages
                     ? "Optimizando imágenes..."
-                    : `Puedes agregar hasta ${maxImages} imágenes y ordenarlas. Quedan ${availableImageSlots} espacios; la primera será la portada y el PDF mostrará la portada más las siguientes tres.`}
+                    : `Selecciona la orientación antes de elegir los archivos. Puedes agregar hasta ${maxImages} imágenes y ordenarlas. Quedan ${availableImageSlots} espacios; la primera será la portada y el PDF mostrará la portada más las siguientes tres.`}
                 </p>
               </div>
 
@@ -802,7 +863,7 @@ export function SpaceForm({
 
                     return (
                     <div key={source} className="relative overflow-hidden rounded-xl border border-violet-100">
-                      <img src={source} alt={`Imagen ${finalPosition}`} className="h-28 w-full object-cover" />
+                      <img src={source} alt={`Imagen ${finalPosition}`} className="h-28 w-full bg-slate-50 object-contain" />
                       <span className="absolute left-2 top-2 rounded-full bg-violet-700 px-2 py-1 text-[10px] font-semibold text-white shadow">
                         {finalPosition === 1
                           ? "Principal 1 · Portada"
@@ -810,9 +871,27 @@ export function SpaceForm({
                             ? `Principal ${finalPosition}`
                             : `Imagen ${finalPosition}`}
                       </span>
+                      <span className="absolute left-2 top-9 rounded-full bg-slate-900/80 px-2 py-1 text-[10px] font-semibold text-white shadow">
+                        {imageOrientations[index] === "vertical" ? "Vertical" : "Horizontal"}
+                      </span>
+                      <div className="absolute left-2 top-16 flex overflow-hidden rounded-lg bg-white/95 text-[10px] font-semibold shadow">
+                        {(["horizontal", "vertical"] as const).map((orientation) => (
+                          <button
+                            key={orientation}
+                            type="button"
+                            onClick={() => setImageOrientations((current) => current.map((item, itemIndex) => itemIndex === index ? orientation : item))}
+                            className={`px-2 py-1 ${imageOrientations[index] === orientation ? "bg-violet-700 text-white" : "text-slate-700 hover:bg-violet-50"}`}
+                          >
+                            {orientation === "horizontal" ? "Horizontal" : "Vertical"}
+                          </button>
+                        ))}
+                      </div>
                       <button
                         type="button"
-                        onClick={() => setImages((current) => current.filter((_, itemIndex) => itemIndex !== index))}
+                        onClick={() => {
+                          setImages((current) => current.filter((_, itemIndex) => itemIndex !== index))
+                          setImageOrientations((current) => current.filter((_, itemIndex) => itemIndex !== index))
+                        }}
                         className="absolute right-2 top-2 rounded-lg bg-slate-950/70 p-1.5 text-white hover:bg-slate-950"
                         aria-label={`Quitar imagen ${index + 1}`}
                       >

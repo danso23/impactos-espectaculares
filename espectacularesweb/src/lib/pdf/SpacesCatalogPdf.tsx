@@ -194,18 +194,41 @@ const styles = StyleSheet.create({
     letterSpacing: 1.2,
     color: COLORS.muted,
   },
-  hero: {
-    position: "relative",
-    height: 250,
+  heroCard: {
     marginTop: 12,
     borderRadius: 18,
     overflow: "hidden",
+    backgroundColor: "#FFFFFF",
+  },
+  hero: {
+    position: "relative",
+    height: 222,
     backgroundColor: "#DFDDE8",
+  },
+  heroImageBackground: {
+    position: "absolute",
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    width: "100%",
+    height: "100%",
+    objectFit: "cover",
+    opacity: 0.22,
+  },
+  heroImageShade: {
+    position: "absolute",
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    backgroundColor: "rgba(32, 25, 71, 0.10)",
   },
   heroImage: {
     width: "100%",
     height: "100%",
-    objectFit: "cover",
+    // Mantiene la foto completa, incluidas tomas verticales.
+    objectFit: "contain",
   },
   heroTop: {
     position: "absolute",
@@ -236,24 +259,21 @@ const styles = StyleSheet.create({
     backgroundColor: "#201947",
   },
   heroCaption: {
-    position: "absolute",
-    left: 0,
-    right: 0,
-    bottom: 0,
+    minHeight: 54,
     paddingHorizontal: 16,
-    paddingTop: 24,
+    paddingTop: 10,
     paddingBottom: 14,
-    backgroundColor: "rgba(24, 21, 46, 0.72)",
+    backgroundColor: "#FFFFFF",
   },
   heroMeta: {
     marginBottom: 3,
     fontSize: 8,
-    color: "#DED9EB",
+    color: COLORS.muted,
   },
   heroTitle: {
     fontSize: 20,
     fontWeight: "bold",
-    color: "#FFFFFF",
+    color: COLORS.ink,
   },
   contentRow: {
     height: 178,
@@ -374,11 +394,36 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignContent: "space-between",
   },
-  galleryImage: {
+  galleryImageCard: {
     height: "100%",
+    position: "relative",
     borderRadius: 12,
-    objectFit: "cover",
+    overflow: "hidden",
     backgroundColor: "#DFDDE8",
+  },
+  galleryImageBackground: {
+    position: "absolute",
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    width: "100%",
+    height: "100%",
+    objectFit: "cover",
+    opacity: 0.2,
+  },
+  galleryImageShade: {
+    position: "absolute",
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    backgroundColor: "rgba(32, 25, 71, 0.08)",
+  },
+  galleryImage: {
+    width: "100%",
+    height: "100%",
+    objectFit: "contain",
   },
   valuePanel: {
     width: "33%",
@@ -499,6 +544,16 @@ function Spec({ label, value }: { label: string; value: string }) {
   );
 }
 
+function CatalogGalleryImage({ image, width }: { image: string; width: string }) {
+  return (
+    <View style={[styles.galleryImageCard, { width }]}>
+      <Image src={image} style={styles.galleryImageBackground} />
+      <View style={styles.galleryImageShade} />
+      <Image src={image} style={styles.galleryImage} />
+    </View>
+  );
+}
+
 export function SpacesCatalogDocument({
   spaces,
   enableMapLinks = true,
@@ -570,19 +625,23 @@ export function SpacesCatalogDocument({
               </Text>
             </View>
 
-            <View style={styles.hero}>
-              <Image src={catalogImages.main} style={styles.heroImage} />
-              <View style={styles.heroTop}>
-                <Text style={styles.availabilityBadge}>
-                  {available
-                    ? "DISPONIBILIDAD INMEDIATA"
-                    : isOccupied(space) && availableFrom
-                      ? `DISPONIBLE A PARTIR DE ${availabilityDate.toUpperCase()}`
-                      : space.blocked_until
-                      ? `BLOQUEADO HASTA ${blockedUntil.toUpperCase()}`
-                      : "CONSULTAR DISPONIBILIDAD"}
-                </Text>
-                <Text style={styles.idBadge}>ID {displayValue(space.assigned_id, String(space.id))}</Text>
+            <View style={styles.heroCard}>
+              <View style={styles.hero}>
+                <Image src={catalogImages.main} style={styles.heroImageBackground} />
+                <View style={styles.heroImageShade} />
+                <Image src={catalogImages.main} style={styles.heroImage} />
+                <View style={styles.heroTop}>
+                  <Text style={styles.availabilityBadge}>
+                    {available
+                      ? "DISPONIBILIDAD INMEDIATA"
+                      : isOccupied(space) && availableFrom
+                        ? `DISPONIBLE A PARTIR DE ${availabilityDate.toUpperCase()}`
+                        : space.blocked_until
+                        ? `BLOQUEADO HASTA ${blockedUntil.toUpperCase()}`
+                        : "CONSULTAR DISPONIBILIDAD"}
+                  </Text>
+                  <Text style={styles.idBadge}>ID {displayValue(space.assigned_id, String(space.id))}</Text>
+                </View>
               </View>
               <View style={styles.heroCaption}>
                 <Text style={styles.heroMeta}>{displayValue(spaceTypeLabel(space.type, space.subtype), "Espacio publicitario")} · Mérida, Yucatán</Text>
@@ -631,25 +690,20 @@ export function SpacesCatalogDocument({
               <View style={styles.galleryImages}>
                 {catalogImages.gallery.length > 0 ? (
                   catalogImages.gallery.map((image, imageIndex) => (
-                    <Image
+                    <CatalogGalleryImage
                       key={`${space.id}-${imageIndex}`}
-                      src={image}
-                      style={[
-                        styles.galleryImage,
-                        {
-                          width:
-                            catalogImages.gallery.length === 1
-                              ? "100%"
-                              : catalogImages.gallery.length === 2
-                                ? "49%"
-                                : "32%",
-                          height: "100%",
-                        },
-                      ]}
+                      image={image}
+                      width={
+                        catalogImages.gallery.length === 1
+                          ? "100%"
+                          : catalogImages.gallery.length === 2
+                            ? "49%"
+                            : "32%"
+                      }
                     />
                   ))
                 ) : (
-                  <Image src={catalogImages.main} style={[styles.galleryImage, { width: "100%" }]} />
+                  <CatalogGalleryImage image={catalogImages.main} width="100%" />
                 )}
               </View>
 
