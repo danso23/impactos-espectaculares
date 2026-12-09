@@ -646,7 +646,7 @@ export default function SpacePage() {
                       <img
                         src={currentImage}
                         alt={`${viewingSpace.title}, imagen ${activeImageIndex + 1}`}
-                        className="h-64 w-full object-cover sm:h-80"
+                        className="h-[min(62dvh,32rem)] w-full object-contain"
                       />
 
                       {images.length > 1 ? (
