@@ -72,6 +72,18 @@ function buildSpaceFormData(payload: SpaceFormValues & { images?: File[]; remove
       return
     }
 
+    if (rawKey === "image_orientations" && Array.isArray(value)) {
+      value.forEach((orientation) => fd.append("image_orientations[]", String(orientation)))
+      return
+    }
+
+    if (rawKey === "image_orientation_updates" && typeof value === "object" && !Array.isArray(value)) {
+      Object.entries(value).forEach(([imageId, orientation]) => {
+        fd.append(`image_orientation_updates[${imageId}]`, String(orientation))
+      })
+      return
+    }
+
     // Booleans
     if (typeof value === "boolean") {
       fd.append(apiKey, value ? "1" : "0")

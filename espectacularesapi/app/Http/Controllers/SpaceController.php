@@ -93,6 +93,8 @@ class SpaceController extends BaseCrudController
             // imágenes
             'images'                => ['nullable', 'array', 'max:10'],
             'images.*'              => ['file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:15360'],
+            'image_orientations'    => ['sometimes', 'array'],
+            'image_orientations.*'  => ['in:horizontal,vertical'],
         ];
     }
 
@@ -122,6 +124,10 @@ class SpaceController extends BaseCrudController
             // mágenes (en update las agregamos)
             'images' => ['sometimes', 'nullable', 'array', 'max:10'],
             'images.*' => ['file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:15360'],
+            'image_orientations' => ['sometimes', 'array'],
+            'image_orientations.*' => ['in:horizontal,vertical'],
+            'image_orientation_updates' => ['sometimes', 'array'],
+            'image_orientation_updates.*' => ['in:horizontal,vertical'],
             'remove_image_ids' => ['sometimes', 'array'],
             'remove_image_ids.*' => ['integer', 'distinct'],
             'image_order_ids' => ['sometimes', 'array', 'max:10'],
@@ -252,6 +258,7 @@ class SpaceController extends BaseCrudController
         }
         $data = $validator->validated();
         $data = $this->beforeStore($data, $request);
+        unset($data['images'], $data['image_orientations']);
 
         $newImages = $request->file('images', []);
         $newImageCount = is_array($newImages) ? count($newImages) : ($newImages ? 1 : 0);
@@ -300,7 +307,8 @@ class SpaceController extends BaseCrudController
             ->unique()
             ->values()
             ->all();
-        unset($data['remove_image_ids'], $data['image_order_ids'], $data['images']);
+        $orientationUpdates = $data['image_orientation_updates'] ?? [];
+        unset($data['remove_image_ids'], $data['image_order_ids'], $data['images'], $data['image_orientations'], $data['image_orientation_updates']);
 
         $remainingImageCount = $space->images()
             ->when($removeImageIds->isNotEmpty(), fn ($query) => $query->whereNotIn('id', $removeImageIds))
@@ -319,6 +327,7 @@ class SpaceController extends BaseCrudController
         $space->update($data);
 
         $this->removeImagesFromSpace($space, $removeImageIds->all());
+        $this->updateImageOrientations($space, $orientationUpdates);
 
         // agregar imágenes nuevas
         $this->storeImagesForSpace($space, $request);
@@ -348,7 +357,8 @@ class SpaceController extends BaseCrudController
         $hasCover = $space->images()->exists();
 
 
-        foreach ($files as $file) {
+        $orientations = $request->input('image_orientations', []);
+        foreach ($files as $index => $file) {
             $ext = strtolower($file->getClientOriginalExtension() ?: $file->extension() ?: 'jpg');
             $name = Carbon::now()->format('Ymd_His') . '_' . Str::random(12) . '.' . $ext;
 
@@ -358,7 +368,21 @@ class SpaceController extends BaseCrudController
                 'filename' => $name,
                 'position' => ++$position,
                 'is_cover' => !$hasCover && $position === 1,
+                'orientation' => in_array($orientations[$index] ?? null, ['horizontal', 'vertical'], true)
+                    ? $orientations[$index]
+                    : 'horizontal',
             ]);
+        }
+    }
+
+    private function updateImageOrientations(Space $space, array $orientationUpdates): void
+    {
+        foreach ($orientationUpdates as $imageId => $orientation) {
+            if (!in_array($orientation, ['horizontal', 'vertical'], true)) continue;
+
+            $space->images()
+                ->where('space_images.id', (int) $imageId)
+                ->update(['orientation' => $orientation]);
         }
     }
 

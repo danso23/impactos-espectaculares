@@ -40,6 +40,7 @@ export type SpaceImageApi = {
   is_cover?: boolean;
   position?: number;
   order_index?: number;
+  orientation?: "horizontal" | "vertical" | null;
   created_at?: string | null;
   updated_at?: string | null;
 };
@@ -64,6 +65,8 @@ export type SpaceFormValues = {
   socioeconomic_level?: string;
   viewType?: "Vista natural" | "Vista cruzada" | "Natural/Cruzada";
   images?: File[];
+  image_orientations?: Array<"horizontal" | "vertical">;
+  image_orientation_updates?: Record<number, "horizontal" | "vertical">;
   comments?: string;
 };
 
