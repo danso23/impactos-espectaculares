@@ -250,6 +250,7 @@ class SpaceController extends BaseCrudController
     public function store(Request $request)
     {
         $validator = Validator::make($request->all(), $this->rulesStore($request));
+        $validator->after(fn ($validator) => $this->validateImageResolution($request, $validator));
         if ($validator->fails()) {
             return response()->json([
                 'message' => 'Validation error',
@@ -289,6 +290,7 @@ class SpaceController extends BaseCrudController
         $space = Space::findOrFail($id);
 
         $validator = Validator::make($request->all(), $this->rulesUpdate($request));
+        $validator->after(fn ($validator) => $this->validateImageResolution($request, $validator));
         if ($validator->fails()) {
             return response()->json([
                 'message' => 'Validation error',
@@ -372,6 +374,24 @@ class SpaceController extends BaseCrudController
                     ? $orientations[$index]
                     : 'horizontal',
             ]);
+        }
+    }
+
+    private function validateImageResolution(Request $request, $validator): void
+    {
+        $files = $request->file('images', []);
+        $files = is_array($files) ? $files : [$files];
+
+        foreach ($files as $index => $file) {
+            if (!$file || !$file->isValid()) continue;
+
+            $dimensions = @getimagesize($file->getRealPath());
+            if (!$dimensions || max($dimensions[0], $dimensions[1]) < 1200) {
+                $validator->errors()->add(
+                    "images.{$index}",
+                    'La imagen debe tener al menos 1200 px en su lado más largo para verse nítida en el catálogo.'
+                );
+            }
         }
     }
 

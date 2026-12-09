@@ -1,4 +1,5 @@
 const MAX_DIMENSION = 2560
+const MIN_LONG_EDGE = 1200
 const TARGET_BYTES = 4 * 1024 * 1024
 const ACCEPTED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"])
 
@@ -18,6 +19,12 @@ async function prepareImage(file: File) {
   }
 
   const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" })
+  if (Math.max(bitmap.width, bitmap.height) < MIN_LONG_EDGE) {
+    bitmap.close()
+    throw new Error(
+      `${file.name}: la imagen debe tener al menos ${MIN_LONG_EDGE} px en su lado más largo para verse nítida en el catálogo.`
+    )
+  }
   const scale = Math.min(1, MAX_DIMENSION / Math.max(bitmap.width, bitmap.height))
   const canvas = document.createElement("canvas")
   canvas.width = Math.max(1, Math.round(bitmap.width * scale))
