@@ -43,7 +43,7 @@ function PublicSpaceCard({ space }: { space: SpaceApi }) {
     <article className="overflow-hidden rounded-[28px] border border-violet-100 bg-white shadow-xl shadow-violet-950/10">
       <div className="relative h-72 bg-slate-100 sm:h-[430px]">
         {mainImage ? (
-          <img src={mainImage} alt={space.title} className="h-full w-full object-cover" />
+          <img src={mainImage} alt={space.title} className="h-full w-full object-contain" />
         ) : (
           <div className="flex h-full items-center justify-center text-slate-400">
             <ImageOff className="h-12 w-12" />
@@ -108,7 +108,7 @@ function PublicSpaceCard({ space }: { space: SpaceApi }) {
                   key={image}
                   src={image}
                   alt={`${space.title}, imagen ${index + 2}`}
-                  className={`h-72 w-full rounded-2xl object-cover sm:h-80 ${
+                  className={`h-72 w-full rounded-2xl bg-slate-100 object-contain sm:h-80 ${
                     secondaryImages.length === 1 ||
                     (secondaryImages.length === 3 && index === 0)
                       ? "sm:col-span-2 sm:h-[420px]"
