@@ -6,7 +6,7 @@ export function getGroundRentals(caseroId: number) {
 }
 
 export function getAvailableGroundRentSpaces() {
-  return apiFetch<{ data: Array<{ id: number; title: string }> }>("/api/ground-rent-available-spaces")
+  return apiFetch<{ data: Array<{ id: number; title: string; assigned_id?: string | null }> }>("/api/ground-rent-available-spaces")
 }
 
 export function createGroundProperty(caseroId: number, payload: { name: string; address?: string; notes?: string; space_ids: number[] }) {
