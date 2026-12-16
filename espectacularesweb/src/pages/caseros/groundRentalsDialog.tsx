@@ -147,11 +147,16 @@ function downloadReport(casero: CaseroRecord | null, properties: GroundProperty[
   XLSX.writeFile(workbook, `rentas-de-piso-${casero?.id ?? "casero"}.xlsx`, { compression: true })
 }
 
-function SpaceMultiSelect({ spaces, selectedIds, onChange, loading }: { spaces: Array<{ id: number; title: string }>; selectedIds: number[]; onChange: (ids: number[]) => void; loading: boolean }) {
+function SpaceMultiSelect({ spaces, selectedIds, onChange, loading }: { spaces: Array<{ id: number; title: string; assigned_id?: string | null }>; selectedIds: number[]; onChange: (ids: number[]) => void; loading: boolean }) {
   const [isOpen, setIsOpen] = React.useState(false)
   const [search, setSearch] = React.useState("")
-  const filteredSpaces = React.useMemo(() => spaces.filter((space) => space.title.toLocaleLowerCase("es-MX").includes(search.toLocaleLowerCase("es-MX"))), [spaces, search])
-  const selectionLabel = selectedIds.length === 0 ? "Selecciona uno o varios espacios" : selectedIds.length === 1 ? spaces.find((space) => space.id === selectedIds[0])?.title || "1 espacio seleccionado" : `${selectedIds.length} espacios seleccionados`
+  const spaceLabel = (space: { title: string; assigned_id?: string | null }) => space.assigned_id ? `${space.title} · ID ${space.assigned_id}` : space.title
+  const filteredSpaces = React.useMemo(() => {
+    const query = search.toLocaleLowerCase("es-MX")
+    return spaces.filter((space) => space.title.toLocaleLowerCase("es-MX").includes(query) || space.assigned_id?.toLocaleLowerCase("es-MX").includes(query))
+  }, [spaces, search])
+  const selectedSpace = selectedIds.length === 1 ? spaces.find((space) => space.id === selectedIds[0]) : undefined
+  const selectionLabel = selectedIds.length === 0 ? "Selecciona uno o varios espacios" : selectedSpace ? spaceLabel(selectedSpace) : selectedIds.length === 1 ? "1 espacio seleccionado" : `${selectedIds.length} espacios seleccionados`
 
   function toggle(id: number) {
     onChange(selectedIds.includes(id) ? selectedIds.filter((selectedId) => selectedId !== id) : [...selectedIds, id])
@@ -163,7 +168,7 @@ function SpaceMultiSelect({ spaces, selectedIds, onChange, loading }: { spaces: 
     </Button>
     {isOpen && <div className="absolute z-50 mt-2 w-full rounded-xl border border-violet-100 bg-white p-2 shadow-xl shadow-violet-950/10">
       <div className="relative mb-2"><Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><Input autoFocus value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Buscar espacio…" className="h-9 bg-slate-50 pl-8" /></div>
-      <div className="max-h-48 space-y-1 overflow-y-auto">{filteredSpaces.length === 0 ? <p className="px-2 py-3 text-sm text-muted-foreground">No se encontraron espacios.</p> : filteredSpaces.map((space) => <label key={space.id} className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-2 text-sm hover:bg-violet-50"><Checkbox checked={selectedIds.includes(space.id)} onCheckedChange={() => toggle(space.id)} />{space.title}</label>)}</div>
+      <div className="max-h-48 space-y-1 overflow-y-auto">{filteredSpaces.length === 0 ? <p className="px-2 py-3 text-sm text-muted-foreground">No se encontraron espacios.</p> : filteredSpaces.map((space) => <label key={space.id} className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-2 text-sm hover:bg-violet-50"><Checkbox checked={selectedIds.includes(space.id)} onCheckedChange={() => toggle(space.id)} />{spaceLabel(space)}</label>)}</div>
       <div className="mt-2 flex justify-between border-t border-violet-100 pt-2"><Button type="button" variant="ghost" size="sm" disabled={selectedIds.length === 0} onClick={() => onChange([])}><X className="mr-1 h-3.5 w-3.5" />Limpiar</Button><Button type="button" variant="ghost" size="sm" onClick={() => setIsOpen(false)}>Listo</Button></div>
     </div>}
   </div>

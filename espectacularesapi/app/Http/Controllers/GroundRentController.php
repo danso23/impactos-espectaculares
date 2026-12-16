@@ -33,7 +33,7 @@ class GroundRentController extends Controller
         return response()->json([
             'data' => Space::query()
                 ->whereNull('ground_property_id')
-                ->select(['id', 'title'])
+                ->select(['id', 'title', 'assigned_id'])
                 ->orderBy('title')
                 ->get(),
         ]);
