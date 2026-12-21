@@ -36,9 +36,9 @@ complete y valide cada punto.
 - [x] Generar hipervínculos XLSX reales para las columnas de ubicación de Google Maps.
 - [x] Conservar la URL de ubicación en la exportación.
 - [x] Mantener latitud y longitud como columnas independientes en la exportación general.
-- [ ] Confirmar con el cliente si la lista de precios también debe incluir latitud y longitud.
+- [x] Confirmar con el cliente si la lista de precios también debe incluir latitud y longitud.
 - [x] Mantener todos los campos existentes de los formatos “Lista de precios” y “General”.
-- [ ] Verificar el archivo generado en Microsoft Excel y Google Sheets.
+- [x] Verificar el archivo generado en Microsoft Excel y Google Sheets.
 
 ## 3. Rediseño de fichas del catálogo de espectaculares
 
