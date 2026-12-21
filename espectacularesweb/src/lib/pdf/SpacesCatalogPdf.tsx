@@ -230,34 +230,6 @@ const styles = StyleSheet.create({
     // Mantiene la foto completa, incluidas tomas verticales.
     objectFit: "contain",
   },
-  heroTop: {
-    position: "absolute",
-    top: 14,
-    left: 14,
-    right: 14,
-    flexDirection: "row",
-    justifyContent: "space-between",
-  },
-  availabilityBadge: {
-    paddingVertical: 7,
-    paddingHorizontal: 12,
-    borderRadius: 14,
-    fontSize: 7,
-    fontWeight: "bold",
-    letterSpacing: 0.6,
-    color: COLORS.green,
-    backgroundColor: "#EAFFF2",
-  },
-  idBadge: {
-    paddingVertical: 7,
-    paddingHorizontal: 12,
-    borderRadius: 14,
-    fontSize: 7,
-    fontWeight: "bold",
-    letterSpacing: 0.5,
-    color: "#FFFFFF",
-    backgroundColor: "#201947",
-  },
   heroCaption: {
     minHeight: 54,
     paddingHorizontal: 16,
@@ -276,7 +248,7 @@ const styles = StyleSheet.create({
     color: COLORS.ink,
   },
   contentRow: {
-    height: 178,
+    height: 198,
     marginTop: 14,
     flexDirection: "row",
   },
@@ -302,6 +274,52 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     letterSpacing: 1.1,
     color: COLORS.purple,
+  },
+  technicalHeading: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    justifyContent: "space-between",
+  },
+  technicalId: {
+    fontSize: 7,
+    fontWeight: "bold",
+    color: COLORS.ink,
+  },
+  technicalMeta: {
+    flex: 1,
+    marginBottom: 8,
+  },
+  compactAvailability: {
+    width: 104,
+    flexGrow: 0,
+    flexShrink: 0,
+    marginLeft: 12,
+    paddingVertical: 6,
+    paddingHorizontal: 8,
+    borderWidth: 1,
+    borderRadius: 8,
+  },
+  compactAvailabilityAvailable: {
+    borderColor: "#A7E5C0",
+    backgroundColor: "#EAFFF2",
+  },
+  compactAvailabilityPending: {
+    borderColor: "#FFD6BE",
+    backgroundColor: "#FFF1E8",
+  },
+  compactAvailabilityValue: {
+    fontSize: 8,
+    lineHeight: 1.2,
+    fontWeight: "bold",
+    color: COLORS.ink,
+  },
+  compactAvailabilityAvailableValue: {
+    width: "100%",
+    fontSize: 8,
+    lineHeight: 1.2,
+    fontWeight: "bold",
+    textAlign: "center",
+    color: COLORS.green,
   },
   sectionLabelLight: {
     marginBottom: 8,
@@ -383,12 +401,12 @@ const styles = StyleSheet.create({
     textDecoration: "none",
   },
   galleryRow: {
-    height: 145,
+    height: 125,
     marginTop: 14,
     flexDirection: "row",
   },
   galleryImages: {
-    width: "64%",
+    width: "100%",
     flexDirection: "row",
     flexWrap: "wrap",
     justifyContent: "space-between",
@@ -425,15 +443,6 @@ const styles = StyleSheet.create({
     height: "100%",
     objectFit: "contain",
   },
-  valuePanel: {
-    width: "33%",
-    marginLeft: "3%",
-    padding: 14,
-    borderWidth: 1,
-    borderColor: "#FFD6BE",
-    borderRadius: 12,
-    backgroundColor: "#FFF1E8",
-  },
   valueLabel: {
     marginBottom: 6,
     fontSize: 6.5,
@@ -444,19 +453,6 @@ const styles = StyleSheet.create({
   valuePrice: {
     marginBottom: 10,
     fontSize: 15,
-    fontWeight: "bold",
-    color: COLORS.ink,
-  },
-  availabilityLabel: {
-    marginBottom: 4,
-    fontSize: 6.5,
-    fontWeight: "bold",
-    letterSpacing: 0.8,
-    color: "#C94E0A",
-  },
-  availabilityDate: {
-    fontSize: 9,
-    lineHeight: 1.3,
     fontWeight: "bold",
     color: COLORS.ink,
   },
@@ -471,12 +467,6 @@ const styles = StyleSheet.create({
     fontSize: 7,
     lineHeight: 1.4,
     color: "#6E4B39",
-  },
-  availableLine: {
-    marginTop: 8,
-    fontSize: 7,
-    fontWeight: "bold",
-    color: COLORS.green,
   },
   footer: {
     position: "absolute",
@@ -509,6 +499,12 @@ const styles = StyleSheet.create({
     objectFit: "contain",
   },
   footerText: {
+    fontSize: 9.5,
+    lineHeight: 1.15,
+    color: "#2E2A6D",
+    textDecoration: "none",
+  },
+  footerEmail: {
     fontSize: 9.5,
     lineHeight: 1.15,
     color: "#2E2A6D",
@@ -612,9 +608,16 @@ export function SpacesCatalogDocument({
         const availableFrom = getAvailabilityDate(space);
         const availabilityDate = formatCatalogDate(
           availableFrom,
-          available ? "Disponibilidad inmediata" : "Por confirmar"
+          available ? "Disponible ahora" : "Por confirmar"
         );
         const blockedUntil = formatCatalogDate(space.blocked_until, "Por confirmar");
+        const availability = available
+          ? "Disponible"
+          : isOccupied(space) && availableFrom
+            ? `Disponible a partir de ${availabilityDate}`
+            : space.blocked_until
+              ? `Bloqueado hasta ${blockedUntil}`
+              : "Consultar disponibilidad";
 
         return (
           <Page key={space.id} size="A4" style={styles.catalogPage}>
@@ -630,18 +633,6 @@ export function SpacesCatalogDocument({
                 <Image src={catalogImages.main} style={styles.heroImageBackground} />
                 <View style={styles.heroImageShade} />
                 <Image src={catalogImages.main} style={styles.heroImage} />
-                <View style={styles.heroTop}>
-                  <Text style={styles.availabilityBadge}>
-                    {available
-                      ? "DISPONIBILIDAD INMEDIATA"
-                      : isOccupied(space) && availableFrom
-                        ? `DISPONIBLE A PARTIR DE ${availabilityDate.toUpperCase()}`
-                        : space.blocked_until
-                        ? `BLOQUEADO HASTA ${blockedUntil.toUpperCase()}`
-                        : "CONSULTAR DISPONIBILIDAD"}
-                  </Text>
-                  <Text style={styles.idBadge}>ID {displayValue(space.assigned_id, String(space.id))}</Text>
-                </View>
               </View>
               <View style={styles.heroCaption}>
                 <Text style={styles.heroMeta}>{displayValue(spaceTypeLabel(space.type, space.subtype), "Espacio publicitario")} · Mérida, Yucatán</Text>
@@ -651,7 +642,20 @@ export function SpacesCatalogDocument({
 
             <View style={styles.contentRow}>
               <View style={styles.technicalPanel}>
-                <Text style={styles.sectionLabel}>FICHA TÉCNICA</Text>
+                <View style={styles.technicalHeading}>
+                  <View style={styles.technicalMeta}>
+                    <Text style={styles.sectionLabel}>FICHA TÉCNICA</Text>
+                    <Text style={styles.technicalId}>ID {displayValue(space.assigned_id, String(space.id))}</Text>
+                  </View>
+                  <View style={[
+                    styles.compactAvailability,
+                    available ? styles.compactAvailabilityAvailable : styles.compactAvailabilityPending,
+                  ]}>
+                    <Text style={available ? styles.compactAvailabilityAvailableValue : styles.compactAvailabilityValue}>
+                      {availability}
+                    </Text>
+                  </View>
+                </View>
                 <Text style={styles.description}>{displayValue(space.description, "Descripción no disponible.")}</Text>
                 <View style={styles.specs}>
                   <Spec label="Dimensiones" value={`${displayValue(space.width_m)} × ${displayValue(space.height_m)} m`} />
@@ -707,15 +711,6 @@ export function SpacesCatalogDocument({
                 )}
               </View>
 
-              <View style={styles.valuePanel}>
-                <Text style={styles.availabilityLabel}>
-                  {!available && space.blocked_until ? "DISPONIBLE A PARTIR DE" : "FECHA DE DISPONIBILIDAD"}
-                </Text>
-                <Text style={styles.availabilityDate}>{availabilityDate}</Text>
-                <Text style={styles.availableLine}>
-                  {available ? "Disponible para cotizar" : "Disponibilidad bajo consulta"}
-                </Text>
-              </View>
             </View>
 
             <View style={styles.footer}>
@@ -750,6 +745,16 @@ export function SpacesCatalogDocument({
                       style={styles.footerIcon}
                     />
                     <Text style={styles.footerText}>gguendulainf@hotmail.com</Text>
+                  </Link>
+                  <Link
+                    src="mailto:gguendulainf@impactosespectaculares.com.mx"
+                    style={styles.footerItem}
+                  >
+                    <Image
+                      src={`${window.location.origin}/img/icons/email.png`}
+                      style={styles.footerIcon}
+                    />
+                    <Text style={styles.footerEmail}>gguendulainf@impactosespectaculares.com.mx</Text>
                   </Link>
                 </View>
 
@@ -786,7 +791,7 @@ export function SpacesCatalogDocument({
                   </View>
                 </View>
               </View>
-              <Text style={styles.footerBrand}>MÉRIDA ESPECTACULAR</Text>
+              <Text style={styles.footerBrand}>IMPACTOS ESPECTACULARES</Text>
             </View>
           </Page>
         );
