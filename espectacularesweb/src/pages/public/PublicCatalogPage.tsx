@@ -1,6 +1,6 @@
 import { spaceTypeLabel } from "@/lib/helpers/spaceTypeHelper"
 import * as React from "react";
-import { ExternalLink, ImageOff, LoaderCircle, MapPin, ShieldCheck } from "lucide-react";
+import { ExternalLink, ImageOff, LoaderCircle, Mail, MapPin, ShieldCheck } from "lucide-react";
 import { useParams } from "react-router-dom";
 
 import {
@@ -38,6 +38,15 @@ function PublicSpaceCard({ space }: { space: SpaceApi }) {
   const googleMapsUrl = getGoogleMapsUrl(space);
   const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(googleMapsUrl)}`;
   const blockedUntil = formatCatalogDate(space.blocked_until, "Por confirmar");
+  const availableFrom = getAvailabilityDate(space);
+  const available = isAvailable(space);
+  const availability = available
+    ? "Disponible"
+    : isOccupied(space) && availableFrom
+      ? `Disponible a partir de ${formatCatalogDate(availableFrom, "Por confirmar")}`
+      : space.blocked_until
+        ? `Bloqueado hasta ${blockedUntil}`
+        : "Consultar disponibilidad";
 
   return (
     <article className="overflow-hidden rounded-[28px] border border-violet-100 bg-white shadow-xl shadow-violet-950/10">
@@ -54,18 +63,8 @@ function PublicSpaceCard({ space }: { space: SpaceApi }) {
             <span className="rounded-full bg-white/15 px-3 py-1.5 backdrop-blur">
               {displayValue(spaceTypeLabel(space.type, space.subtype), "Espacio publicitario")}
             </span>
-            <span className={`rounded-full px-3 py-1.5 ${isAvailable(space) ? "bg-emerald-500" : "bg-amber-500"}`}>
-              {isAvailable(space)
-                ? "Disponible"
-                : isOccupied(space) && getAvailabilityDate(space)
-                  ? `Disponible a partir de ${formatCatalogDate(getAvailabilityDate(space), "Por confirmar")}`
-                  : space.blocked_until
-                  ? `Bloqueado hasta ${blockedUntil}`
-                  : "Consultar disponibilidad"}
-            </span>
           </div>
           <h2 className="text-3xl font-extrabold sm:text-4xl">{displayValue(space.title, "Espacio sin título")}</h2>
-          {space.assigned_id ? <p className="mt-2 text-sm text-white/75">ID {space.assigned_id}</p> : null}
         </div>
       </div>
 
@@ -80,17 +79,19 @@ function PublicSpaceCard({ space }: { space: SpaceApi }) {
 
           <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {[
+              ["ID", displayValue(space.assigned_id, String(space.id))],
               ["Dimensiones", `${displayValue(space.width_m)} × ${displayValue(space.height_m)} m`],
               ["Caras", displayValue(space.faces)],
               ["Tipo", displayValue(spaceTypeLabel(space.type, space.subtype))],
               ["Tipo de vista", displayValue(getViewType(space))],
               ["Nivel", displayValue(space.socioeconomic_level)],
               ["Iluminación", hasLights(space.has_lights) ? "Sí" : "No"],
+              ["Disponibilidad", availability],
               [
                 "Fecha disponible",
                 formatCatalogDate(
-                  getAvailabilityDate(space),
-                  isAvailable(space) ? "Disponibilidad inmediata" : "Por confirmar"
+                  availableFrom,
+                  available ? "Disponible ahora" : "Por confirmar"
                 ),
               ],
             ].map(([label, value]) => (
@@ -230,7 +231,23 @@ export default function PublicCatalogPage() {
       </main>
 
       <footer className="border-t border-violet-100 bg-white px-6 py-8 text-center text-sm text-slate-500">
-        Impactos Espectaculares · Mérida, Yucatán
+        <p>Impactos Espectaculares · Mérida, Yucatán</p>
+        <div className="mt-3 flex flex-col items-center gap-2">
+          <a
+            href="mailto:gguendulainf@hotmail.com"
+            className="inline-flex items-center gap-2 font-semibold text-violet-700 hover:text-violet-900"
+          >
+            <Mail className="h-4 w-4" />
+            gguendulainf@hotmail.com
+          </a>
+          <a
+            href="mailto:gguendulainf@impactosespectaculares.com.mx"
+            className="inline-flex items-center gap-2 font-semibold text-violet-700 hover:text-violet-900"
+          >
+            <Mail className="h-4 w-4" />
+            gguendulainf@impactosespectaculares.com.mx
+          </a>
+        </div>
       </footer>
     </div>
   );
