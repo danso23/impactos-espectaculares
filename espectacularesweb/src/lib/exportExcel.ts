@@ -1,9 +1,15 @@
-import * as XLSX from "xlsx"
+import ExcelJS from "exceljs"
+import { saveAs } from "file-saver"
 
 type ExportColumn = {
   label: string
   id: string
+  hyperlink?: boolean
+  numberFormat?: string
 }
+
+const MIN_COLUMN_WIDTH = 12
+const MAX_COLUMN_WIDTH = 40
 
 function excelValue(value: unknown): string | number | boolean {
   if (value === null || value === undefined) return ""
@@ -14,27 +20,53 @@ function excelValue(value: unknown): string | number | boolean {
 }
 
 /** Descarga las columnas visibles de un listado en formato XLSX. */
-export function exportRowsToExcel<T extends { getValue: (columnId: string) => unknown }>(params: {
+export async function exportRowsToExcel<T extends { getValue: (columnId: string) => unknown }>(params: {
   filename: string
   columns: ExportColumn[]
   rows: T[]
 }) {
-  const worksheet = XLSX.utils.aoa_to_sheet([
-    params.columns.map((column) => column.label),
-    ...params.rows.map((row) => params.columns.map((column) => excelValue(row.getValue(column.id)))),
-  ])
+  const workbook = new ExcelJS.Workbook()
+  const worksheet = workbook.addWorksheet("Registros", {
+    views: [{ state: "frozen", ySplit: 1 }],
+  })
 
-  worksheet["!cols"] = params.columns.map((column, index) => {
+  worksheet.columns = params.columns.map((column, index) => {
     const widestValue = Math.max(
       column.label.length,
       ...params.rows.map((row) => String(excelValue(row.getValue(column.id))).length),
     )
-    return { wch: Math.min(Math.max(widestValue + 2, 12), index === 0 ? 20 : 40) }
+    return {
+      key: column.id,
+      header: column.label,
+      width: Math.min(Math.max(widestValue + 2, MIN_COLUMN_WIDTH), index === 0 ? 20 : MAX_COLUMN_WIDTH),
+      style: column.numberFormat ? { numFmt: column.numberFormat } : undefined,
+    }
   })
 
-  const workbook = XLSX.utils.book_new()
-  XLSX.utils.book_append_sheet(workbook, worksheet, "Registros")
-  XLSX.writeFile(workbook, `${params.filename}.xlsx`, { compression: true })
+  const header = worksheet.getRow(1)
+  header.font = { bold: true, color: { argb: "FFFFFFFF" } }
+  header.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF166534" } }
+  header.alignment = { vertical: "middle", wrapText: true }
+  header.height = 24
+
+  for (const row of params.rows) {
+    const excelRow = worksheet.addRow(params.columns.map((column) => excelValue(row.getValue(column.id))))
+    params.columns.forEach((column, index) => {
+      const value = excelRow.getCell(index + 1).value
+      if (column.hyperlink && typeof value === "string" && value) {
+        excelRow.getCell(index + 1).value = { text: value, hyperlink: value }
+        excelRow.getCell(index + 1).font = { color: { argb: "FF0563C1" }, underline: true }
+      }
+    })
+  }
+
+  worksheet.autoFilter = {
+    from: { row: 1, column: 1 },
+    to: { row: 1, column: params.columns.length },
+  }
+
+  const content = await workbook.xlsx.writeBuffer()
+  saveAs(new Blob([content]), `${params.filename}.xlsx`)
 }
 
 /** Fecha legible para Excel (dd/mm/aaaa). Las fechas sin hora no se desplazan por zona horaria. */

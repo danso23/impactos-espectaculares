@@ -26,9 +26,9 @@ const priceListSpecs: ExportSpec<Space>[] = [
   { label: "Caras", value: (s) => num(s.faces) },
   { label: "Iluminación", value: (s) => (s.type === "Valla movil" ? "No aplica" : s.has_lights ? "Sí" : "No") },
   { label: "Estatus", value: (s) => s.status },
-  { label: "Precio", value: (s) => num(s.price) },
+  { label: "Precio", value: (s) => num(s.price), numberFormat: '[$$-es-MX]#,##0.00' },
   // Misma liga de Google Maps que se codifica en el QR del catálogo PDF.
-  { label: "Ubicación (Google Maps)", value: mapsLink },
+  { label: "Ubicación (Google Maps)", value: mapsLink, hyperlink: true },
 ]
 
 /** General: todos los datos del espacio. */
@@ -47,10 +47,10 @@ const generalSpecs: ExportSpec<Space>[] = [
   { label: "Rotativo", value: (s) => (s.is_rotating ? "Sí" : "No") },
   { label: "Tipo de vista", value: (s) => s.viewType ?? "" },
   { label: "Nivel socioeconómico", value: (s) => s.socioeconomic_level ?? "" },
-  { label: "Precio", value: (s) => num(s.price) },
+  { label: "Precio", value: (s) => num(s.price), numberFormat: '[$$-es-MX]#,##0.00' },
   { label: "Latitud", value: (s) => s.latitude ?? "" },
   { label: "Longitud", value: (s) => s.longitude ?? "" },
-  { label: "Mapa", value: mapsLink },
+  { label: "Mapa", value: mapsLink, hyperlink: true },
   { label: "Descripción", value: (s) => s.description ?? "" },
   { label: "Comentarios", value: (s) => s.comments ?? "" },
   { label: "Ocupado hasta", value: (s) => excelDate(s.occupied_until) },

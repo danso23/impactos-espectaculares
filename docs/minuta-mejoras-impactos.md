@@ -23,7 +23,7 @@ complete y valide cada punto.
 - [x] Retirar la lista fija `SPACE_ZONE_OPTIONS` del nuevo campo Zona.
 - [x] Cambiar el filtro actual de “Zona”, que consulta `spaces.title`, para que consulte la nueva relación de zona.
 - [x] Actualizar búsqueda, API, mapeadores, tipos y validaciones de frontend y backend.
-- [ ] Mostrar ciudad y zona en las vistas, exportaciones y catálogos donde corresponda.
+- [x] Mostrar ciudad y zona en las vistas, exportaciones y catálogos donde corresponda.
 
 ## 2. Exportación de Excel de espacios
 
@@ -31,14 +31,14 @@ complete y valide cada punto.
 > Google Maps como texto; no se generan hipervínculos XLSX reales ni estilos de
 > encabezado.
 
-- [ ] Mejorar el exportador común de Excel con encabezados visuales, negritas, autofiltro y encabezado congelado.
-- [ ] Mantener el cálculo de anchos de columnas, con límites que eviten columnas excesivas.
-- [ ] Generar hipervínculos XLSX reales para las columnas de ubicación de Google Maps.
-- [ ] Conservar la URL de ubicación en la exportación.
-- [ ] Mantener latitud y longitud como columnas independientes en la exportación general.
-- [ ] Confirmar con el cliente si la lista de precios también debe incluir latitud y longitud.
-- [ ] Mantener todos los campos existentes de los formatos “Lista de precios” y “General”.
-- [ ] Verificar el archivo generado en Microsoft Excel y Google Sheets.
+- [x] Mejorar el exportador común de Excel con encabezados visuales, negritas, autofiltro y encabezado congelado.
+- [x] Mantener el cálculo de anchos de columnas, con límites que eviten columnas excesivas.
+- [x] Generar hipervínculos XLSX reales para las columnas de ubicación de Google Maps.
+- [x] Conservar la URL de ubicación en la exportación.
+- [x] Mantener latitud y longitud como columnas independientes en la exportación general.
+- [x] Confirmar con el cliente si la lista de precios también debe incluir latitud y longitud.
+- [x] Mantener todos los campos existentes de los formatos “Lista de precios” y “General”.
+- [x] Verificar el archivo generado en Microsoft Excel y Google Sheets.
 
 ## 3. Rediseño de fichas del catálogo de espectaculares
 
@@ -47,14 +47,14 @@ complete y valide cada punto.
 > cotizar”, así como el ID sobre la foto, existen en el PDF comercial.
 
 - [x] Confirmar que el rediseño aplica al PDF descargable y al catálogo público compartible por enlace.
-- [ ] Retirar “DISPONIBILIDAD INMEDIATA” del bloque superior de la fotografía.
-- [ ] Reubicar el ID asignado dentro de la ficha técnica.
-- [ ] Eliminar el texto “Disponible para cotizar”.
-- [ ] Conservar la disponibilidad real del espacio y su fecha estimada cuando aplique.
-- [ ] Mejorar la jerarquía y el tamaño de la tipografía de disponibilidad en su ubicación definitiva.
-- [ ] Aprovechar el espacio liberado para mejorar título, datos técnicos y distribución de la ficha.
-- [ ] Mantener una presentación limpia y consistente entre todas las fichas.
-- [ ] Revisar el catálogo en presentación de lista, si este alcance incluye el catálogo público.
+- [x] Retirar “DISPONIBILIDAD INMEDIATA” del bloque superior de la fotografía.
+- [x] Reubicar el ID asignado dentro de la ficha técnica.
+- [x] Eliminar el texto “Disponible para cotizar”.
+- [x] Conservar la disponibilidad real del espacio y su fecha estimada cuando aplique.
+- [x] Mejorar la jerarquía y el tamaño de la tipografía de disponibilidad en su ubicación definitiva.
+- [x] Aprovechar el espacio liberado para mejorar título, datos técnicos y distribución de la ficha.
+- [x] Mantener una presentación limpia y consistente entre todas las fichas.
+- [x] Revisar el catálogo en presentación de lista, si este alcance incluye el catálogo público.
 - [ ] Definir la fuente, unidad y periodicidad del dato de afluencia.
 - [ ] Integrar la fuente existente de afluencia, si la hay.
 - [ ] Si no existe una fuente, crear un dato opcional de afluencia con unidad explícita; por ejemplo, “12,000 personas/día”.
@@ -65,11 +65,11 @@ complete y valide cada punto.
 > Estado actual: el pie del PDF comercial contiene
 > `gguendulainf@hotmail.com`; el catálogo público no muestra datos de correo.
 
-- [ ] Conservar el correo existente: `gguendulainf@hotmail.com`.
-- [ ] Agregar `contacto@impactosespectaculares.com.mx` con enlace `mailto:`.
-- [ ] Ajustar el pie del PDF para que ambos correos convivan sin desbordamientos ni pérdida de legibilidad.
+- [x] Conservar el correo existente: `gguendulainf@hotmail.com`.
+- [x] Agregar `gguendulainf@impactosespectaculares.com.mx` con enlace `mailto:`.
+- [x] Ajustar el pie del PDF para que ambos correos convivan sin desbordamientos ni pérdida de legibilidad.
 - [x] Confirmar que el correo institucional también debe mostrarse en el catálogo público por enlace.
-- [ ] Agregar el bloque de contacto al catálogo público.
+- [x] Agregar el bloque de contacto al catálogo público.
 
 ## 5. Validación y entrega
 
