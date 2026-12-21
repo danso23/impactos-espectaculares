@@ -264,6 +264,31 @@ export default function SpacePage() {
   const hasBlockedSelection = selectedSpaces.some(
     (space) => space.status === "Bloqueado",
   );
+  const [isSelectingAllResults, setIsSelectingAllResults] = React.useState(false);
+
+  const fetchAllFilteredSpaces = React.useCallback(async () => {
+    const rows = await fetchAllPages((nextPage, size) =>
+      getSpaces(buildSpacesParams(filters, nextPage, size, search, sortDirection)),
+    );
+    const sorted = sortByAssignedId(rows.map(apiToUiSpace));
+    return sortDirection === "asc" ? sorted : sorted.reverse();
+  }, [filters, search, sortDirection]);
+
+  const handleSelectAllResults = async () => {
+    setIsSelectingAllResults(true);
+    try {
+      const spaces = await fetchAllFilteredSpaces();
+      setSeenSpaces((current) => ({
+        ...current,
+        ...Object.fromEntries(spaces.map((space) => [String(space.id), space])),
+      }));
+      setRowSelection(Object.fromEntries(spaces.map((space) => [String(space.id), true])));
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "No se pudieron seleccionar todos los espacios.");
+    } finally {
+      setIsSelectingAllResults(false);
+    }
+  };
 
   React.useEffect(() => {
     return () => {
@@ -539,6 +564,8 @@ export default function SpacePage() {
         selectedCount={selectedSpaces.length}
         itemLabel={["espacio", "espacios"]}
         onClearSelection={() => setRowSelection({})}
+        totalResults={totalSpaces}
+        onSelectAllResults={() => void handleSelectAllResults()}
         exports={
           <>
               <ExcelExportButton
@@ -548,18 +575,12 @@ export default function SpacePage() {
                 disabled={spacesQuery.isFetching}
                 selected={sortedSelectedSpaces}
                 presets={SPACE_EXPORT_PRESETS}
-                fetchAll={async () => {
-                  const rows = await fetchAllPages((nextPage, size) =>
-                    getSpaces(buildSpacesParams(filters, nextPage, size, search, sortDirection)),
-                  );
-                  const sorted = sortByAssignedId(rows.map(apiToUiSpace));
-                  return sortDirection === "asc" ? sorted : sorted.reverse();
-                }}
+                fetchAll={fetchAllFilteredSpaces}
               />
               <Button
                 variant="outline"
                 className="flex gap-2 rounded-lg border-gray-300 bg-white text-red-700 shadow-sm hover:bg-red-50 hover:text-red-800"
-                disabled={selectedSpaces.length === 0 || isCatalogPreviewLoading}
+                disabled={selectedSpaces.length === 0 || isCatalogPreviewLoading || isSelectingAllResults}
                 title={selectedSpaces.length === 0 ? "Selecciona espacios para el catálogo PDF" : "Previsualizar PDF"}
                 onClick={() => void handlePreviewCatalog()}
               >
