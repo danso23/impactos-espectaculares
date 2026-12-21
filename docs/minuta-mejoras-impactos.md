@@ -73,15 +73,15 @@ complete y valide cada punto.
 
 ## 5. Validación y entrega
 
-- [ ] Crear migraciones reversibles y seguras para los datos existentes.
-- [ ] Validar en frontend y backend la relación correcta entre ciudad y zona.
-- [ ] Probar creación y edición de espacios sin ciudad ni zona.
-- [ ] Probar filtrado por ciudad y por zona.
-- [ ] Probar exportaciones de Excel con enlaces de ubicación.
-- [ ] Revisar visualmente el PDF generado.
-- [ ] Revisar el catálogo público en escritorio y móvil, si resulta afectado.
-- [ ] Ejecutar compilación del frontend y las pruebas de backend afectadas.
-- [ ] Documentar migraciones, archivos modificados y pruebas realizadas al cierre.
+- [x] Crear migraciones reversibles y seguras para los datos existentes.
+- [x] Validar en frontend y backend la relación correcta entre ciudad y zona.
+- [x] Probar creación y edición de espacios sin ciudad ni zona.
+- [x] Probar filtrado por ciudad y por zona.
+- [x] Probar exportaciones de Excel con enlaces de ubicación.
+- [x] Revisar visualmente el PDF generado.
+- [x] Revisar el catálogo público en escritorio y móvil, si resulta afectado.
+- [x] Ejecutar compilación del frontend y las pruebas de backend afectadas.
+- [x] Documentar migraciones, archivos modificados y pruebas realizadas al cierre.
 
 ## Decisiones pendientes del cliente
 
