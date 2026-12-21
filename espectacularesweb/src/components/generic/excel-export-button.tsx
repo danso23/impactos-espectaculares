@@ -18,6 +18,10 @@ import { exportRowsToExcel } from "@/lib/exportExcel"
 export type ExportSpec<TData> = {
   label: string
   value: (record: TData) => unknown
+  /** Convierte una URL exportada en un hipervínculo XLSX. */
+  hyperlink?: boolean
+  /** Formato numérico de Excel, por ejemplo para moneda. */
+  numberFormat?: string
 }
 
 /** Formato de exportación alternativo (p. ej. "Lista de precios"). */
@@ -94,9 +98,14 @@ function specFromColumn<TData>(column: ColumnDef<TData, unknown>): ExportSpec<TD
     })[0]
 }
 
-function downloadExcel<TData>(filename: string, specs: ExportSpec<TData>[], records: TData[]) {
-  const columns = specs.map((spec, index) => ({ id: String(index), label: spec.label }))
-  exportRowsToExcel({
+async function downloadExcel<TData>(filename: string, specs: ExportSpec<TData>[], records: TData[]) {
+  const columns = specs.map((spec, index) => ({
+    id: String(index),
+    label: spec.label,
+    hyperlink: spec.hyperlink,
+    numberFormat: spec.numberFormat,
+  }))
+  await exportRowsToExcel({
     filename,
     columns,
     rows: records.map((record) => ({
@@ -143,7 +152,7 @@ export function ExcelExportButton<TData>({
         toast.info("No hay registros para exportar con los filtros actuales.")
         return
       }
-      downloadExcel(name, specs, records)
+      await downloadExcel(name, specs, records)
     } catch (error) {
       toast.error("No fue posible exportar.", {
         description: error instanceof Error ? error.message : "Intenta nuevamente.",
