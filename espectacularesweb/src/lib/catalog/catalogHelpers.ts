@@ -48,7 +48,7 @@ export function formatCatalogPrice(value: unknown, fallback = "Por consultar") {
   }).format(amount);
 }
 
-export function formatCatalogDate(value: unknown, fallback = "Disponibilidad inmediata") {
+export function formatCatalogDate(value: unknown, fallback = "Disponible ahora") {
   if (typeof value !== "string" || !value.trim()) return fallback;
 
   const date = new Date(`${value.slice(0, 10)}T00:00:00Z`);
