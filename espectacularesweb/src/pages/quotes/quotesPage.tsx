@@ -6,7 +6,7 @@ import { toast } from "sonner"
 import { DataTable } from "@/components/generic/data-table"
 import { ExcelExportButton } from "@/components/generic/excel-export-button"
 import { createSelectColumn } from "@/components/generic/select-column"
-import { useTableSelection } from "@/hooks/useTableSelection"
+import { useGlobalTableSelection } from "@/hooks/useGlobalTableSelection"
 import { Filter } from "@/components/generic/filter"
 import { ListingPanel } from "@/components/generic/listing-panel"
 import { ModuleHeader } from "@/components/generic/module-header"
@@ -167,14 +167,15 @@ export default function QuotesPage() {
   })
 
   // Selección de filas: si hay seleccionadas, se exportan solo esas.
-  const selection = useTableSelection(quotes)
+  const selectionScope = React.useMemo(() => JSON.stringify({ search, statusFilter, dateFrom, dateTo, customerFilter, companyFilter }), [companyFilter, customerFilter, dateFrom, dateTo, search, statusFilter])
+  const selection = useGlobalTableSelection(quotes, meta?.total ?? 0, selectionScope)
   const selectableColumns = React.useMemo(
     () => [createSelectColumn<(typeof quotes)[number]>(), ...columns],
     [columns],
   )
 
   return (
-    <div className="max-w-7xl mx-auto space-y-5 sm:space-y-8 animate-in fade-in duration-500">
+    <div className="mx-auto w-full max-w-[1600px] space-y-5 sm:space-y-8 animate-in fade-in duration-500">
       <ModuleHeader
         title="Cotizaciones"
         badge="Control de cotizaciones"
@@ -196,14 +197,19 @@ export default function QuotesPage() {
         searchValue={searchInput}
         onSearchChange={setSearchInput}
         searchPlaceholder="Buscar por folio o nota..."
-        selectedCount={selection.selected.length}
+        selectedCount={selection.selectedCount}
         itemLabel={["cotización", "cotizaciones"]}
         feminine
         onClearSelection={selection.clear}
+        totalResults={meta?.total ?? 0}
+        allResultsSelected={selection.allResultsSelected}
+        onSelectAllResults={selection.selectAllResults}
         exports={<ExcelExportButton
           columns={columns}
           data={quotes}
           filename="cotizaciones" selected={selection.selected}
+          allResultsSelected={selection.allResultsSelected}
+          selectedCountOverride={selection.selectedCount}
           disabled={quotesQuery.isFetching}
           fetchAll={() => fetchAllPages((nextPage, size) => getQuotes({ ...params, page: nextPage, per_page: size }))}
         />}

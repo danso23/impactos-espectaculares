@@ -68,6 +68,13 @@ $router->group(['prefix' => 'api'], function () use ($router) {
         $router->patch('spaces/{id}', ['middleware' => 'permission:spaces.edit', 'uses' => 'SpaceController@update']);
         $router->delete('spaces/{id}', ['middleware' => 'permission:spaces.delete', 'uses' => 'SpaceController@delete']);
 
+        /** ZONES **/
+        $router->get('zones', ['middleware' => 'permission:spaces.view', 'uses' => 'ZoneController@index']);
+        $router->post('zones', ['middleware' => 'permission:spaces.edit', 'uses' => 'ZoneController@store']);
+        $router->put('zones/{id}', ['middleware' => 'permission:spaces.edit', 'uses' => 'ZoneController@update']);
+        $router->patch('zones/{id}', ['middleware' => 'permission:spaces.edit', 'uses' => 'ZoneController@update']);
+        $router->delete('zones/{id}', ['middleware' => 'permission:spaces.delete', 'uses' => 'ZoneController@delete']);
+
         /** LOCAL PRICE LISTINGS **/
         $router->get('local-price-listings', ['middleware' => 'permission:spaces.view', 'uses' => 'LocalPriceListingController@index']);
         $router->post('local-price-listings', ['middleware' => 'permission:spaces.edit', 'uses' => 'LocalPriceListingController@store']);

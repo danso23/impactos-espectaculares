@@ -44,6 +44,9 @@ type Props<TData> = {
   presets?: ExportPreset<TData>[]
   /** Muestra "Quitar selección" cuando hay registros seleccionados. */
   onClearSelection?: () => void
+  /** La selección representa todos los resultados filtrados, salvo exclusiones. */
+  allResultsSelected?: boolean
+  selectedCountOverride?: number
 }
 
 function humanize(value: string) {
@@ -115,17 +118,23 @@ export function ExcelExportButton<TData>({
   selected,
   presets,
   onClearSelection,
+  allResultsSelected = false,
+  selectedCountOverride,
 }: Props<TData>) {
   const [busy, setBusy] = React.useState(false)
   const tableSpecs = React.useMemo(() => specsFromColumns(columns), [columns])
-  const selectedCount = selected?.length ?? 0
+  const selectedCount = selectedCountOverride ?? selected?.length ?? 0
 
   const run = async (preset?: ExportPreset<TData>) => {
     const specs = preset?.specs ?? tableSpecs
     const name = preset?.filenameSuffix ? `${filename}-${preset.filenameSuffix}` : filename
     setBusy(true)
     try {
-      const records = selectedCount > 0
+      const records = allResultsSelected
+        ? fetchAll
+          ? await fetchAll()
+          : data
+        : selectedCount > 0
         ? selected!
         : fetchAll
           ? await fetchAll()

@@ -17,7 +17,8 @@ const mapsLink = (space: Space) =>
 /** Lista de precios: lo necesario para cotizar un anuncio. */
 const priceListSpecs: ExportSpec<Space>[] = [
   { label: "ID anuncio", value: (s) => s.assigned_id ?? "" },
-  { label: "Nombre", value: (s) => s.title },
+  { label: "Ciudad/Municipio", value: (s) => s.title },
+  { label: "Zona", value: (s) => s.zone?.name ?? "" },
   { label: "Tipo", value: (s) => spaceTypeLabel(s.type, s.subtype) },
   { label: "Ancho (m)", value: (s) => num(s.width_m) },
   { label: "Alto (m)", value: (s) => num(s.height_m) },
@@ -33,7 +34,8 @@ const priceListSpecs: ExportSpec<Space>[] = [
 /** General: todos los datos del espacio. */
 const generalSpecs: ExportSpec<Space>[] = [
   { label: "ID anuncio", value: (s) => s.assigned_id ?? "" },
-  { label: "Nombre", value: (s) => s.title },
+  { label: "Ciudad/Municipio", value: (s) => s.title },
+  { label: "Zona", value: (s) => s.zone?.name ?? "" },
   { label: "Tipo", value: (s) => (s.type ? spaceTypeLabel(s.type, null) : "") },
   { label: "Subtipo", value: (s) => s.subtype ?? "" },
   { label: "Estatus", value: (s) => s.status },

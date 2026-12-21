@@ -86,6 +86,8 @@ export function apiToUiSpace(r: SpaceApi): Space {
     comments: r.comments ?? null,
 
     assigned_id: r.assigned_id != null ? String(r.assigned_id) : undefined,
+    zone_id: r.zone_id ?? undefined,
+    zone: r.zone ?? undefined,
     faces: r.faces != null ? Number(r.faces) : undefined,
 
     has_lights:

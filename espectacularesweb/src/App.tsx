@@ -4,6 +4,7 @@ import {
   Menu,
   PanelsTopLeft,
   MapPin,
+  MapPinned,
   HandCoins,
   Users,
   BadgeDollarSign,
@@ -23,6 +24,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { ModuleHeader } from "@/components/generic/module-header";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { LogoutButton } from "./components/auth/logout-button";
 import { SessionIdleGuard } from "./components/auth/session-idle-guard";
 import { LoginPage } from "./pages/auth/login";
@@ -47,6 +49,7 @@ import PublicCatalogPage from "@/pages/public/PublicCatalogPage";
 import ServicePage from "@/pages/services/servicePage";
 import CollaboratorPage from "@/pages/collaborators/collaboratorPage";
 import LocalPriceListingPage from "@/pages/local-price-listings/localPriceListingPage";
+import ZonesPage from "@/pages/zones/zonesPage";
 
 type NavItem = {
   to: string;
@@ -57,6 +60,7 @@ type NavItem = {
 
 const NAV: readonly NavItem[] = [
   { to: "/espacios", label: "Espacios", icon: PanelsTopLeft, permission: "spaces.view" },
+  { to: "/zonas", label: "Zonas", icon: MapPinned, permission: "spaces.view" },
   { to: "/cotizaciones", label: "Cotizaciones", icon: ReceiptText, permission: "quotes.view" },
   { to: "/carteleras-locales", label: "Inventario de lonas", icon: ListPlus, permission: "spaces.view" },
   { to: "/rentas", label: "Rentas", icon: BadgeDollarSign, permission: "rentals.view" },
@@ -126,6 +130,7 @@ function AppLayout() {
   const displayName = user?.name || user?.username || "Usuario";
   const displayEmail = user?.email || "";
   const [sidebarCollapsed, setSidebarCollapsed] = React.useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
 
   React.useEffect(() => {
     const storedValue = window.localStorage.getItem(SIDEBAR_STORAGE_KEY);
@@ -148,6 +153,43 @@ function AppLayout() {
     <div className="h-dvh bg-gradient-to-br from-purple-50 via-blue-50 to-indigo-50 text-foreground overflow-hidden">
       <SessionIdleGuard />
       <div className="flex h-full">
+        <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
+          <SheetContent side="left" className="flex w-[85vw] max-w-sm flex-col gap-0 p-0">
+            <SheetTitle className="sr-only">Menú principal</SheetTitle>
+            <div className="bg-gradient-to-r from-purple-600 to-indigo-600 p-6 pr-12">
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white font-semibold text-purple-600 shadow-md">
+                  {displayName.charAt(0).toUpperCase()}
+                </div>
+                <div className="min-w-0">
+                  <div className="truncate font-semibold text-white">{displayName}</div>
+                  <div className="truncate text-xs text-purple-100">{displayEmail}</div>
+                </div>
+              </div>
+            </div>
+            <ScrollArea className="flex-1 py-4">
+              <nav className="space-y-0.5">
+                {NAV.map(({ to, label, icon: Icon, permission }) => (
+                  <Can key={to} permission={permission} fallback={null}>
+                    <NavLink
+                      to={to}
+                      end={to !== "/cotizaciones"}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className={({ isActive }) => cn(
+                        "flex items-center gap-3 border-l-4 px-6 py-3 text-sm transition-all",
+                        isActive ? "border-purple-600 bg-gradient-to-r from-purple-100 to-indigo-100 font-medium text-purple-700" : "border-transparent text-gray-600 hover:bg-purple-50 hover:text-purple-600",
+                      )}
+                    >
+                      <Icon className="h-5 w-5" />
+                      <span>{label}</span>
+                    </NavLink>
+                  </Can>
+                ))}
+              </nav>
+            </ScrollArea>
+            <div className="border-t border-gray-200 bg-gray-50 p-4"><LogoutButton fullWidth /></div>
+          </SheetContent>
+        </Sheet>
         {/* Sidebar */}
         <aside
           className={cn(
@@ -233,7 +275,9 @@ function AppLayout() {
                   variant="ghost"
                   size="icon"
                   className="md:hidden"
-                  onClick={() => {}} // Handle mobile menu elsewhere via Sheet
+                  onClick={() => setMobileMenuOpen(true)}
+                  aria-label="Abrir menú"
+                  aria-expanded={mobileMenuOpen}
                 >
                   <Menu className="h-5 w-5 text-gray-600" />
                 </Button>
@@ -291,6 +335,7 @@ export default function AppRoot() {
           <Route path="espacios" element={<PermissionRoute permission="spaces.view"><SpacePage /></PermissionRoute>} />
           <Route path="espacios/nuevo" element={<PermissionRoute permission="spaces.edit"><SpaceEditorPage /></PermissionRoute>} />
           <Route path="espacios/:id/editar" element={<PermissionRoute permission="spaces.edit"><SpaceEditorPage /></PermissionRoute>} />
+          <Route path="zonas" element={<PermissionRoute permission="spaces.view"><ZonesPage /></PermissionRoute>} />
           <Route path="carteleras-locales" element={<PermissionRoute permission="spaces.view"><LocalPriceListingPage /></PermissionRoute>} />
           <Route path="cotizaciones" element={<PermissionRoute permission="quotes.view"><QuotesPage /></PermissionRoute>} />
           <Route path="cotizaciones/nueva" element={<PermissionRoute permission="quotes.edit"><QuoteCreatePage /></PermissionRoute>} />

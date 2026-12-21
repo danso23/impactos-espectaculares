@@ -11,6 +11,7 @@ class Space extends Model
 
     protected $fillable = [
         'title',
+        'zone_id',
         'ground_property_id',
         'price',
         'type',
@@ -139,6 +140,11 @@ class Space extends Model
             ->orderByDesc('is_cover')
             ->orderBy('position')
             ->orderBy('id');
+    }
+
+    public function zone()
+    {
+        return $this->belongsTo(Zone::class);
     }
 
     public function groundProperty()
