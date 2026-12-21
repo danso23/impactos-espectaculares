@@ -23,7 +23,7 @@ complete y valide cada punto.
 - [x] Retirar la lista fija `SPACE_ZONE_OPTIONS` del nuevo campo Zona.
 - [x] Cambiar el filtro actual de “Zona”, que consulta `spaces.title`, para que consulte la nueva relación de zona.
 - [x] Actualizar búsqueda, API, mapeadores, tipos y validaciones de frontend y backend.
-- [ ] Mostrar ciudad y zona en las vistas, exportaciones y catálogos donde corresponda.
+- [x] Mostrar ciudad y zona en las vistas, exportaciones y catálogos donde corresponda.
 
 ## 2. Exportación de Excel de espacios
 
@@ -31,13 +31,13 @@ complete y valide cada punto.
 > Google Maps como texto; no se generan hipervínculos XLSX reales ni estilos de
 > encabezado.
 
-- [ ] Mejorar el exportador común de Excel con encabezados visuales, negritas, autofiltro y encabezado congelado.
-- [ ] Mantener el cálculo de anchos de columnas, con límites que eviten columnas excesivas.
-- [ ] Generar hipervínculos XLSX reales para las columnas de ubicación de Google Maps.
-- [ ] Conservar la URL de ubicación en la exportación.
-- [ ] Mantener latitud y longitud como columnas independientes en la exportación general.
+- [x] Mejorar el exportador común de Excel con encabezados visuales, negritas, autofiltro y encabezado congelado.
+- [x] Mantener el cálculo de anchos de columnas, con límites que eviten columnas excesivas.
+- [x] Generar hipervínculos XLSX reales para las columnas de ubicación de Google Maps.
+- [x] Conservar la URL de ubicación en la exportación.
+- [x] Mantener latitud y longitud como columnas independientes en la exportación general.
 - [ ] Confirmar con el cliente si la lista de precios también debe incluir latitud y longitud.
-- [ ] Mantener todos los campos existentes de los formatos “Lista de precios” y “General”.
+- [x] Mantener todos los campos existentes de los formatos “Lista de precios” y “General”.
 - [ ] Verificar el archivo generado en Microsoft Excel y Google Sheets.
 
 ## 3. Rediseño de fichas del catálogo de espectaculares
