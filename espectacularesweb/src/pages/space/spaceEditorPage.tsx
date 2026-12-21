@@ -42,6 +42,7 @@ export default function SpaceEditorPage() {
       faces: space.faces,
       assigned_id: space.assigned_id ?? "",
       title: space.title ?? "",
+      zone_id: space.zone_id ?? undefined,
       price: space.price,
       type: asSpaceType(space.type),
       subtype: asSpaceSubtype(space.subtype),

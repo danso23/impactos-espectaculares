@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Entities\Space;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
@@ -55,10 +54,12 @@ class SpaceController extends BaseCrudController
             $query->where('spaces.subtype', $request->get('subtype'));
         }
 
-        // La zona se captura en el campo title para conservar el catálogo actual.
+        // La zona es opcional y está normalizada en su propio catálogo.
         if ($request->filled('zone')) {
-            $query->where('spaces.title', $request->get('zone'));
+            $query->where('spaces.zone_id', $request->get('zone'));
         }
+
+        $query->with('zone');
 
         if ($request->filled('is_rotating')) {
             $query->where('is_rotating', filter_var($request->get('is_rotating'), FILTER_VALIDATE_BOOLEAN));
@@ -71,6 +72,7 @@ class SpaceController extends BaseCrudController
     {
         return [
             'title'                 => ['required', 'string', 'max:255'],
+            'zone_id'               => ['nullable', 'integer', 'exists:zones,id'],
             'price'                 => ['nullable', 'numeric', 'min:0'],
             'type'                  => ['nullable', 'string', 'in:' . implode(',', self::TYPES)],
             'subtype'               => ['nullable', 'string', 'in:' . implode(',', self::SUBTYPES)],
@@ -102,6 +104,7 @@ class SpaceController extends BaseCrudController
     {
         return [
             'title'                 => ['sometimes', 'required', 'string', 'max:255'],
+            'zone_id'               => ['sometimes', 'nullable', 'integer', 'exists:zones,id'],
             'price'                 => ['sometimes', 'nullable', 'numeric', 'min:0'],
             'type'                  => ['sometimes', 'nullable', 'string', 'in:' . implode(',', self::TYPES)],
             'subtype'               => ['sometimes', 'nullable', 'string', 'in:' . implode(',', self::SUBTYPES)],
@@ -212,7 +215,7 @@ class SpaceController extends BaseCrudController
             ->select('spaces.*')
             ->withBlockStatus()
             ->withOccupancy()
-            ->with('images');
+            ->with(['images', 'zone']);
 
         $q = $this->applyIndexQuery($q, $request);
         $q = $this->indexOrder($q, $request);
@@ -239,7 +242,7 @@ class SpaceController extends BaseCrudController
             ->select('spaces.*')
             ->withBlockStatus()
             ->withOccupancy()
-            ->with('images')
+            ->with(['images', 'zone'])
             ->findOrFail($id);
 
         return response()->json([
@@ -278,7 +281,7 @@ class SpaceController extends BaseCrudController
 
         return response()->json([
             'message' => 'Creado correctamente',
-            'data' => $space->fresh('images'),
+            'data' => $space->fresh(['images', 'zone']),
         ], 201);
     }
 
@@ -339,7 +342,7 @@ class SpaceController extends BaseCrudController
 
         return response()->json([
             'message' => 'Actualizado correctamente',
-            'data' => $space->fresh('images'),
+            'data' => $space->fresh(['images', 'zone']),
         ]);
     }
 

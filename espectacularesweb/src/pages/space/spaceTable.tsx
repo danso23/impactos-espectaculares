@@ -119,11 +119,18 @@ export function useSpaceTable(opts: BuildSpaceTableOptions = {}) {
       },
       {
         accessorKey: "title",
-        meta: { exportLabel: "Zona" },
-        header: "Zona",
+        meta: { exportLabel: "Ciudad/Municipio" },
+        header: "Ciudad/Municipio",
         cell: ({ row }) => (
           <div className="font-medium">{row.getValue("title")}</div>
         ),
+      },
+      {
+        id: "zone",
+        accessorFn: (space) => space.zone?.name ?? "",
+        meta: { exportLabel: "Zona", exportValue: (space) => space.zone?.name ?? "" },
+        header: "Zona",
+        cell: ({ row }) => <div className="font-medium">{row.original.zone?.name ?? "—"}</div>,
       },
       {
         accessorKey: "status",

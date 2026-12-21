@@ -1,5 +1,5 @@
 import { sortByAssignedId } from "@/lib/catalog/catalogHelpers";
-import { SPACE_SUBTYPE_OPTIONS, SPACE_TYPE_OPTIONS, SPACE_ZONE_OPTIONS, spaceTypeLabel } from "@/lib/helpers/spaceTypeHelper";
+import { SPACE_SUBTYPE_OPTIONS, SPACE_TYPE_OPTIONS, spaceTypeLabel } from "@/lib/helpers/spaceTypeHelper";
 import * as React from "react";
 import type { FilterValues } from "@/types/Filter";
 import type { Space } from "@/types/Space";
@@ -66,6 +66,7 @@ import {
 import type { RowSelectionState } from "@tanstack/react-table";
 
 import { useSpaces, useDeleteSpace } from "@/lib/hooks/spaceHook";
+import { useZones } from "@/lib/hooks/zoneHook";
 import { apiToUiSpace, buildSpacesParams } from "@/lib/mappers/spaceMapper";
 import { fetchAllPages } from "@/lib/fetchAllPages";
 import { getSpaces } from "@/lib/services/spaceService";
@@ -159,6 +160,8 @@ export default function SpacePage() {
   );
 
   const spacesQuery = useSpaces(params);
+  const zonesQuery = useZones({ is_active: 1, per_page: 100 });
+  const zoneOptions = React.useMemo(() => (zonesQuery.data?.data ?? []).map((zone) => ({ label: zone.name, value: String(zone.id) })), [zonesQuery.data?.data]);
 
   const rowsApi = React.useMemo(
     () => spacesQuery.data?.data ?? [],
@@ -390,7 +393,7 @@ export default function SpacePage() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto space-y-5 sm:space-y-8 animate-in fade-in duration-500">
+    <div className="mx-auto w-full max-w-[1600px] space-y-5 sm:space-y-8 animate-in fade-in duration-500">
       <ModuleHeader
         title="Espacios"
         badge="Control de espacios"
@@ -490,7 +493,7 @@ export default function SpacePage() {
                   key: "zona",
                   label: "Zona",
                   placeholder: "Selecciona zona",
-                  options: [...SPACE_ZONE_OPTIONS],
+                  options: zoneOptions,
                 },
                 {
                   key: "estatus",
@@ -707,8 +710,12 @@ export default function SpacePage() {
 
               <div className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
                 <div>
-                  <p className="text-muted-foreground">Zona</p>
+                  <p className="text-muted-foreground">Ciudad/Municipio</p>
                   <p className="font-medium">{viewingSpace.title}</p>
+                </div>
+                <div>
+                  <p className="text-muted-foreground">Zona</p>
+                  <p className="font-medium">{viewingSpace.zone?.name ?? "—"}</p>
                 </div>
                 <div>
                   <p className="text-muted-foreground">ID asignado</p>
