@@ -30,6 +30,10 @@ type ListingPanelProps = {
   /** El nombre es femenino ("cotización", "renta"): ajusta "Ninguna … seleccionada". */
   feminine?: boolean
   onClearSelection?: () => void
+  /** Permite cambiar de “página actual” a todos los resultados de los filtros. */
+  totalResults?: number
+  allResultsSelected?: boolean
+  onSelectAllResults?: () => void
   /** Botones de exportar (XLS, PDF…) a la derecha de la barra de selección. */
   exports?: ReactNode
   /** Acciones sobre la selección después de exportar (por ejemplo, Compartir). */
@@ -56,6 +60,9 @@ export function ListingPanel({
   itemLabel = ["registro", "registros"],
   feminine = false,
   onClearSelection,
+  totalResults,
+  allResultsSelected = false,
+  onSelectAllResults,
   exports,
   selectionActions,
   children,
@@ -137,6 +144,11 @@ export function ListingPanel({
                       <span className="hidden sm:inline">Quitar selección</span>
                     </Button>
                   </>
+                ) : null}
+                {selectedCount > 0 && !allResultsSelected && totalResults && totalResults > selectedCount && onSelectAllResults ? (
+                  <Button type="button" variant="outline" size="sm" className="shrink-0 border-violet-300 bg-white text-violet-700 hover:bg-violet-100 hover:text-violet-800" onClick={onSelectAllResults}>
+                    Seleccionar los {totalResults} resultados
+                  </Button>
                 ) : null}
               </>
             ) : null}

@@ -20,8 +20,8 @@ import {
 import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 import { useSpaceCoords } from "@/lib/hooks/spaceHook"
+import { useZones } from "@/lib/hooks/zoneHook"
 import { prepareSpaceImages } from "@/lib/images/prepare-space-images"
-import { SPACE_ZONE_OPTIONS } from "@/lib/helpers/spaceTypeHelper"
 import type { SpaceFormPayload, SpaceFormValues } from "@/types/Space"
 
 export type SpaceType = "Espectacular" | "Pantalla" | "Valla movil"
@@ -66,6 +66,7 @@ const baseForm: SpaceFormValues = {
   longitude: undefined,
   assigned_id: "",
   title: "",
+  zone_id: undefined,
   price: undefined,
   type: undefined,
   width_m: undefined,
@@ -110,6 +111,8 @@ export function SpaceForm({
   const maxImages = isMobileFence ? MAX_MOBILE_FENCE_IMAGES : MAX_SPACE_IMAGES
 
   const coordsQuery = useSpaceCoords()
+  const zonesQuery = useZones({ is_active: 1, per_page: 100 })
+  const zones = (zonesQuery.data?.data ?? []).filter((zone) => zone.is_active || zone.id === form.zone_id)
   const coordsData = React.useMemo<SpaceCoord[]>(
     () => (coordsQuery.data?.data ?? []) as SpaceCoord[],
     [coordsQuery.data]
@@ -285,7 +288,7 @@ export function SpaceForm({
   }
 
   const validate = () => {
-    if (!form.title.trim()) return "Falta la zona"
+    if (!form.title.trim()) return "Falta la ciudad o municipio"
     if (!form.faces || form.faces <= 0) return "Falta el número de caras"
     if (!form.price || form.price <= 0) return "Falta el precio"
     if (form.active === false && !form.blocked_from) return "Falta la fecha de inicio del bloqueo"
@@ -526,18 +529,20 @@ export function SpaceForm({
                 />
               </div>
               <div className="space-y-2 sm:col-span-2">
-                <Label>Zona</Label>
+                <Label>Ciudad/Municipio</Label>
                 <Input
                   value={form.title}
                   onChange={(event) => setField("title", event.target.value)}
-                  list="space-zone-options"
-                  placeholder="Selecciona o escribe una zona"
+                  placeholder="Ej. Mérida"
                 />
-                <datalist id="space-zone-options">
-                  {SPACE_ZONE_OPTIONS.map((zone) => (
-                    <option key={zone.value} value={zone.value} />
-                  ))}
-                </datalist>
+              </div>
+              <div className="space-y-2 sm:col-span-2">
+                <Label>Zona <span className="font-normal text-muted-foreground">(opcional)</span></Label>
+                <Select value={form.zone_id ? String(form.zone_id) : EMPTY_SELECT_VALUE} onValueChange={(value) => setField("zone_id", value === EMPTY_SELECT_VALUE ? undefined : Number(value))} disabled={zonesQuery.isLoading}>
+                  <SelectTrigger><SelectValue placeholder="Selecciona una zona" /></SelectTrigger>
+                  <SelectContent><SelectItem value={EMPTY_SELECT_VALUE}>Sin zona asignada</SelectItem>{zones.map((zone) => <SelectItem key={zone.id} value={String(zone.id)}>{zone.name}{zone.is_active ? "" : " (inactiva)"}</SelectItem>)}</SelectContent>
+                </Select>
+                {!zonesQuery.isLoading && zones.length === 0 ? <p className="text-xs text-muted-foreground">No hay zonas registradas.</p> : null}
               </div>
               <div className="space-y-2">
                 <Label>Tipo</Label>

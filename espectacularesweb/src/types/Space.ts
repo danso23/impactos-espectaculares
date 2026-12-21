@@ -3,6 +3,8 @@ export type Space = {
   id: number;
   ground_property_id?: number | null;
   title: string;
+  zone_id?: number | null;
+  zone?: { id: number; name: string } | null;
   price?: number;
   coords: { lat: number; lng: number };
   status: "Disponible" | "Bloqueado" | "Ocupado";
@@ -55,6 +57,7 @@ export type SpaceFormValues = {
   longitude?: number;
   assigned_id?: string;
   title: string;
+  zone_id?: number | null;
   price?: number;
   type?: "Espectacular" | "Pantalla" | "Valla movil";
   subtype?: "Cartelera" | "Unipolar";
@@ -72,6 +75,7 @@ export type SpaceFormValues = {
 
 export type CreateSpaceInput = {
   title: string;
+  zone_id?: number | null;
   description?: string;
   comments?: string;
   latitude?: number;
@@ -93,6 +97,8 @@ export type SpaceApi = {
   id: number;
   ground_property_id?: number | null;
   title: string;
+  zone_id?: number | null;
+  zone?: { id: number; name: string } | null;
 
   type?: string | null;
   subtype?: string | null;
